@@ -1,0 +1,13 @@
+# First playable development sequence
+No schedule pressure. One scoped Codex assignment at a time; each requires review and evidence before merge.
+| ID | Scope | Dependency | Status |
+|---|---|---|---|
+| DEV-001 | Fresh Flutter foundation, responsive shell, localization, tests | none | Ready |
+| UI-001 | Refine shell and settings, screen states | DEV-001 | Planned |
+| KUK-001 | Reactive layered mascot spike, offline sleeping cap | DEV-001 | Planned |
+| MAP-001 | Data-driven pannable map spike, node states, accessible list | DEV-001 | Planned |
+| OFF-001 | Validate local storage, offline reload and content pack behavior on web/mobile | DEV-001 | Planned |
+| LRN-001 | Versioned lesson model and deterministic exercise engine | OFF-001, curriculum review | Planned |
+| GAME-001 | Integrate small Sofia adventure and chapter guardian | UI-001, KUK-001, MAP-001, LRN-001 | Planned |
+
+KUK-001 and MAP-001 can run independently only after shared interfaces and branch strategy are agreed. Do not start simultaneous expensive agents unnecessarily. Backend, real AI, cosmetics payments and full A1 remain later. Keep legacy code as reference. Track actual Codex work via PRs and test reports, not a fictional completion percentage.
