@@ -4,7 +4,7 @@ No deadlines; progress based on quality gates. Current: creative direction and d
 | Phase | Deliverable | Status |
 |---|---|---|
 | 00 | Product vision, legacy review, branch, project rules | Draft ready |
-| 01 | Kuker and country/world/chapter map concepts, brand and responsive UI | In progress |
+| 01 | Kuker and country/world/chapter map concepts, confirmed preferences, brand and responsive UI | In progress |
 | 02 | Technical spikes: map, animation, offline web, Flutter setup and CI | Not started |
 | 03 | CEFR curriculum framework and validated Sofia lesson content | Not started |
 | 04 | Playable offline Sofia vertical slice | Not started |
@@ -17,4 +17,4 @@ No deadlines; progress based on quality gates. Current: creative direction and d
 | 11 | Web/mobile releases | Not started |
 | 12 | Additional CEFR worlds and ongoing improvements | Not started |
 
-Next: review country and Sofia concept art, then create A1 world overview and responsive navigation wireframes. Establish design tokens and implement isolated KUK-001 and MAP-001 technical spikes before full architecture decisions. Record acceptance criteria and test results for each. Review the original assets only for potential reuse; no obligation to reuse. Use existing Plus allowance, avoid paid infrastructure until justified. Actual concept image files should be committed when transfer is available; written briefs are already the durable source of truth.
+Next: review country and Sofia concept art, create A1 world overview and responsive navigation wireframes using DESIGN_SYSTEM.md. Confirmed design preferences are in DECISIONS.md. Establish design tokens and implement isolated KUK-001 and MAP-001 technical spikes before full architecture decisions. Record acceptance criteria and test results for each. Review the original assets only for potential reuse; no obligation to reuse. Use existing Plus allowance, avoid paid infrastructure until justified. Actual concept image files should be committed when transfer is available; written briefs are already the durable source of truth.

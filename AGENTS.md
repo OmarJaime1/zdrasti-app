@@ -1,6 +1,6 @@
 # Zdrasti 2.0 — agent instructions
 
-Read docs/v2/PRODUCT_BIBLE.md, WORLD_MAP.md, KUKER_SYSTEM.md and ROADMAP.md before work. The original dev branch is a historical reference, not a binding architecture or curriculum. Work from v2 in isolated feature branches; never modify dev or main, force-push, or merge without owner approval. Do not copy secrets into code or commits. Treat this public repository as public.
+Read docs/v2/PRODUCT_BIBLE.md, WORLD_MAP.md, KUKER_SYSTEM.md, DECISIONS.md, DESIGN_SYSTEM.md and ROADMAP.md before work. The original dev branch is a historical reference, not a binding architecture or curriculum. Work from v2 in isolated feature branches; never modify dev or main, force-push, or merge without owner approval. Do not copy secrets into code or commits. Treat this public repository as public.
 
 Build small, testable milestones. For each task record scope, acceptance criteria, files changed, tests run and results, limitations, and follow-up. Run Flutter analysis, relevant tests and web/mobile build checks where feasible; report blocked checks honestly. Keep project status in docs/v2/ROADMAP.md and record architectural decisions.
 

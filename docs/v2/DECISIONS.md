@@ -1,0 +1,19 @@
+# Confirmed product decisions
+Recorded 2026-12-23 from the founder's design preference selection.
+
+| ID | Decision | Status |
+|---|---|---|
+| D-001 | Cozy visual style | Confirmed |
+| D-002 | Primary audience: adults and foreigners living in Bulgaria | Confirmed |
+| D-003 | Adventure map is the home screen | Confirmed |
+| D-004 | Balanced learning and gaming | Confirmed |
+| D-005 | English and Spanish instruction at launch | Confirmed |
+| D-006 | Flexible 5–15 minute learning sessions | Confirmed |
+| D-007 | Kuker is cute, playful and occasionally funny | Confirmed |
+| D-008 | XP, achievements and cosmetic unlocks | Confirmed |
+| D-009 | Music and sound effects individually adjustable | Confirmed |
+| D-010 | Seasonal themes as well as light and dark | Confirmed |
+
+Interpretation/proposals (not additional confirmed owner decisions): no separate soft currency in initial scope; direct optional cosmetic purchases remain part of the product vision. Learning audio is a separate control from effects/music. Navigation labels, responsive breakpoint, exact colors, font, art, theme schedule, XP thresholds and prices remain subject to testing. Seasonal styling should be an optional overlay, independent of accessibility/brightness choices. Do not equate paid subscription with access to core courses.
+
+Prior agreed vision: free reviewed offline structured courses, paid personalized AI teacher, original customizable chibi Kukeri, Bulgarian country overview -> CEFR worlds -> regional chapters -> lesson nodes, chapter and world assessments, practical language first. Legacy implementation/content replaceable. No artificial deadlines. See PRODUCT_BIBLE.md.
