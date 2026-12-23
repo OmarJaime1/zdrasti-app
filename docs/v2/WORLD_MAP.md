@@ -1,0 +1,22 @@
+# Adventure map — creative and technical brief
+Status: direction agreed; layout and art pending review.
+
+## Hierarchy
+Bulgaria country overview contains six CEFR world gateways (A1, A2, B1, B2, C1, C2). Each opens a separate explorable world map of Bulgarian cities or regions represented as chapters. A chapter opens a detailed local scene with lesson nodes; optional side quests and chapter guardians complement core lessons. The world guardian is a distinct level assessment, unlocked by demonstrated prerequisite mastery. Geography is an illustrative framing, not a restriction: cities can recur at higher levels. Do not assign arbitrary lesson counts to CEFR.
+
+## Creative direction
+Original cozy, colorful 2D illustrated adventure with a slightly elevated/isometric-looking perspective, readable silhouettes, warm materials, Bulgarian architecture and folklore, and hand-crafted paths. Inspired by classic connected-node overworlds; no copying proprietary characters, maps, assets, UI or exact layouts. Not a real navigation map. Country view: recognizable Bulgaria silhouette, Danube north, Black Sea east, mountains, plains and six clearly distinct gateways. World view: regional hubs and paths. Sofia chapter: Vitosha backdrop, Alexander Nevsky Cathedral, metro, tram, bakery, apartment buildings, park, playful broken paving tile and friendly street dog. Add optional contextual phrases and discoveries. Keep folklore respectful and humor affectionate.
+
+## Interaction
+Freely pannable 2D map, zoom within bounds, responsive framing, tap/click nodes and preview sheet. Clear locked/available/completed states using shapes/icons and text as well as color. Animate Kuker along path after selecting a reachable lesson; offer instant navigation and reduced motion. Provide Continue, recenter, zoom controls, keyboard access and equivalent accessible list. Avoid forcing exploration before study. Side quests do not block progression. Offline core map and lessons work from installed/downloaded packs.
+
+## Technical candidates
+Prototype Flutter InteractiveViewer or custom viewport first, compare Flame only if necessary. Separate map graph from art: world/chapter IDs, normalized coordinates, path polylines, prerequisite IDs, content references, hotspot metadata, camera bounds and asset manifest. Terrain, paths, decorations, characters and UI are separate layers. Asset sizes and decode budgets measured on representative phones and browsers. Use semantic widgets for controls; test resizing, panning, zoom, hit targets, unlock logic, persistence and reduced motion.
+
+## Art briefs
+1. Country overview: wide landscape original storybook map of Bulgaria, six numbered gateway locations with room for programmatically rendered CEFR labels. Recognizable landmarks, clean paths, readable at small scale. Concept only, not production tiles.
+2. Sofia chapter: closer elevated illustrated city scene, winding path with five distinct lesson locations and guardian plaza, street dog, cracked sidewalk, bakery, tram, metro and Vitosha. Clear spaces for runtime buttons and labels. Same palette and character style as country overview.
+3. A1 world overview (next refinement): multiple city/region chapters on one map; content priorities determine sequence.
+
+## Acceptance for first map spike
+One data-driven Sofia chapter renders at mobile and desktop sizes; select and resume lessons; unlock next node only when prerequisites met; persist local progress; guardian locked until required lessons pass; optional hotspot; keyboard/list alternative; no internet required for bundled content. Document rendering tradeoffs before locking engine. Exact city mapping, art, lesson count and world names are provisional.

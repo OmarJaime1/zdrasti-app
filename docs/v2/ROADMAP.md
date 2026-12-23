@@ -1,0 +1,20 @@
+# Zdrasti 2.0 roadmap
+No deadlines; progress based on quality gates. Current: creative direction and documentation. v2 starts from dev for reference; no legacy application code changed by planning commit.
+
+| Phase | Deliverable | Status |
+|---|---|---|
+| 00 | Product vision, legacy review, branch, project rules | Draft ready |
+| 01 | Kuker and country/world/chapter map concepts, brand and responsive UI | In progress |
+| 02 | Technical spikes: map, animation, offline web, Flutter setup and CI | Not started |
+| 03 | CEFR curriculum framework and validated Sofia lesson content | Not started |
+| 04 | Playable offline Sofia vertical slice | Not started |
+| 05 | Reusable game systems, accessible wardrobe and assessments | Not started |
+| 06 | Complete reviewed A1 course and review tools | Not started |
+| 07 | Backend, identity, synchronization and security | Not started |
+| 08 | AI teacher benchmark and bounded feature experiments | Not started |
+| 09 | Subscriptions and cosmetic entitlements | Not started |
+| 10 | Learner beta and native speaker validation | Not started |
+| 11 | Web/mobile releases | Not started |
+| 12 | Additional CEFR worlds and ongoing improvements | Not started |
+
+Next: review country and Sofia concept art, then create A1 world overview and responsive navigation wireframes. Establish design tokens and implement isolated KUK-001 and MAP-001 technical spikes before full architecture decisions. Record acceptance criteria and test results for each. Review the original assets only for potential reuse; no obligation to reuse. Use existing Plus allowance, avoid paid infrastructure until justified. Actual concept image files should be committed when transfer is available; written briefs are already the durable source of truth.

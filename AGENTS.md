@@ -1,0 +1,7 @@
+# Zdrasti 2.0 — agent instructions
+
+Read docs/v2/PRODUCT_BIBLE.md, WORLD_MAP.md, KUKER_SYSTEM.md and ROADMAP.md before work. The original dev branch is a historical reference, not a binding architecture or curriculum. Work from v2 in isolated feature branches; never modify dev or main, force-push, or merge without owner approval. Do not copy secrets into code or commits. Treat this public repository as public.
+
+Build small, testable milestones. For each task record scope, acceptance criteria, files changed, tests run and results, limitations, and follow-up. Run Flutter analysis, relevant tests and web/mobile build checks where feasible; report blocked checks honestly. Keep project status in docs/v2/ROADMAP.md and record architectural decisions.
+
+Non-negotiables: practical Bulgarian; free structured offline learning; optional paid AI teacher and cosmetic purchases; accessible, encouraging UX; no educational pay-to-win. Use stable IDs and versioned content, separation of learning logic from art, offline-first data and deferred synchronization. Keep provider keys server-side; enforce AI entitlements and spend limits server-side. Do not invent accreditation or silently publish AI-generated Bulgarian content. Require native-speaker review and pedagogical validation. Prioritize a small complete adventure before scaling. Libraries and visual concepts are candidates until validated. No production deployment or paid infrastructure without owner approval.
