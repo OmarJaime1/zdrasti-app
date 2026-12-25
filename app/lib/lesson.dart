@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'l10n/app_localizations.dart';
+import 'theme.dart';
+
+// Unreviewed preview content. Only the answer ID and step live in memory.
+abstract final class Directions {
+  static const id = 'a1.sofia.directions.metro.v1';
+  static const phrase = 'Извинете, къде е метрото?';
+  static const answer = 'metro';
+}
+
+class LessonSession {
+  String? choice;
+  bool checked = false;
+  void reset() {
+    choice = null;
+    checked = false;
+  }
+}
+
+class Lesson extends StatefulWidget {
+  const Lesson({super.key, required this.session, required this.instruction});
+  final LessonSession session;
+  final String instruction;
+  @override
+  State<Lesson> createState() => _LessonState();
+}
+
+class _LessonState extends State<Lesson> {
+  final action = GlobalKey();
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final copy = lookupAppLocalizations(Locale(widget.instruction));
+    final state = widget.session;
+    final correct = state.choice == Directions.answer;
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    void submit() {
+      if (state.checked && correct) {
+        state.reset();
+        Navigator.pop(context);
+        return;
+      }
+      setState(() {
+        if (state.checked) {
+          state.reset();
+        } else {
+          state.checked = true;
+        }
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Scrollable.ensureVisible(action.currentContext!, alignment: 1);
+        }
+      });
+    }
+
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: Space.inset,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 580),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(s.sample, style: text.titleLarge),
+                  Text(s.unreviewed),
+                  Space.gap,
+                  Card(
+                    child: Padding(
+                      padding: Space.inset,
+                      child: Text(
+                        Directions.phrase,
+                        locale: const Locale('bg'),
+                        style: text.headlineSmall,
+                      ),
+                    ),
+                  ),
+                  Space.gap,
+                  Text(copy.question, style: text.titleMedium),
+                  Space.gap,
+                  for (final option in {
+                    'bakery': copy.bakery,
+                    'metro': copy.metro,
+                    'park': copy.park,
+                  }.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Semantics(
+                        selected: state.choice == option.key,
+                        child: OutlinedButton(
+                          key: ValueKey(option.key),
+                          style: OutlinedButton.styleFrom(
+                            alignment: Alignment.centerLeft,
+                            padding: Space.inset,
+                            minimumSize: const Size(48, 52),
+                            foregroundColor: colors.onSurface,
+                            backgroundColor: state.choice == option.key
+                                ? colors.primaryContainer
+                                : colors.surfaceContainerLow,
+                            disabledForegroundColor: colors.onSurface,
+                          ),
+                          onPressed: state.checked
+                              ? null
+                              : () => setState(() => state.choice = option.key),
+                          child: Row(
+                            children: [
+                              Icon(
+                                state.choice == option.key
+                                    ? Icons.radio_button_checked
+                                    : Icons.radio_button_off,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(child: Text(option.value)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (state.checked)
+                    Semantics(
+                      liveRegion: true,
+                      child: Padding(
+                        padding: Space.inset,
+                        child: Text(
+                          correct ? copy.meaning : copy.hint,
+                          style: text.bodyLarge,
+                        ),
+                      ),
+                    ),
+                  FilledButton(
+                    key: action,
+                    onPressed: state.choice == null ? null : submit,
+                    child: Text(
+                      !state.checked
+                          ? s.check
+                          : correct
+                          ? s.finish
+                          : s.retry,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

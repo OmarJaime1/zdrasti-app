@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+import 'adventure.dart';
+import 'destinations.dart';
+import 'l10n/app_localizations.dart';
+import 'lesson.dart';
+import 'preferences.dart';
+import 'theme.dart';
+
+class Shell extends StatefulWidget {
+  const Shell({super.key, required this.preferences});
+  final Preferences preferences;
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  int selected = 0;
+  int level = 2;
+  final session = LessonSession();
+  final scroll = ScrollController();
+  @override
+  void dispose() {
+    scroll.dispose();
+    super.dispose();
+  }
+
+  void change(int page, {int? depth}) {
+    if (scroll.hasClients) scroll.jumpTo(0);
+    setState(() {
+      selected = page;
+      if (depth != null) level = depth;
+    });
+  }
+
+  void openLesson() {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        transitionDuration: reduce
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        reverseTransitionDuration: reduce
+            ? Duration.zero
+            : const Duration(milliseconds: 150),
+        pageBuilder: (_, animation, secondary) => Lesson(
+          session: session,
+          instruction: widget.preferences.instruction,
+        ),
+        transitionsBuilder: (_, animation, secondary, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.preferences;
+    final s = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= 800;
+    final compact =
+        width < 400 || MediaQuery.textScalerOf(context).scale(12) > 14;
+    final pages = [
+      (Icons.explore_outlined, s.adventure),
+      (Icons.menu_book_outlined, s.study),
+      (Icons.forum_outlined, s.teacher),
+      (Icons.pets_outlined, s.kuker),
+      (Icons.person_outline, s.profile),
+    ];
+    final page = switch (selected) {
+      0 => Adventure(
+        level: level,
+        onLevel: (depth) => change(0, depth: depth),
+        onLesson: openLesson,
+        winter: p.winter,
+      ),
+      1 => const Study(),
+      2 => Teacher(onStudy: () => change(1)),
+      3 => const Kuker(),
+      _ => Profile(p: p),
+    };
+    return PopScope(
+      canPop: selected == 0 && level == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) change(0, depth: selected == 0 ? level - 1 : level);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          titleSpacing: wide ? 32 : 16,
+          title: Text(
+            s.brand,
+            style: TextStyle(
+              color: colors.secondary,
+              fontSize: 26,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -1,
+            ),
+          ),
+          actions: [
+            if (p.winter) Icon(Icons.ac_unit, color: colors.primary),
+            TextButton(
+              onPressed: () =>
+                  p.update(() => p.ui = p.ui == 'en' ? 'es' : 'en'),
+              child: Tooltip(message: s.language, child: Text(s.languageCode)),
+            ),
+            PopupMenuButton<ThemeMode>(
+              tooltip: s.appearance,
+              initialValue: p.mode,
+              icon: const Icon(Icons.brightness_6_outlined),
+              onSelected: (value) => p.update(() => p.mode = value),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: ThemeMode.system, child: Text(s.system)),
+                PopupMenuItem(value: ThemeMode.light, child: Text(s.light)),
+                PopupMenuItem(value: ThemeMode.dark, child: Text(s.dark)),
+              ],
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        bottomNavigationBar: wide
+            ? null
+            : NavigationBar(
+                backgroundColor: colors.surfaceContainerLow,
+                selectedIndex: selected,
+                onDestinationSelected: change,
+                labelBehavior: compact
+                    ? NavigationDestinationLabelBehavior.alwaysHide
+                    : NavigationDestinationLabelBehavior.alwaysShow,
+                destinations: [
+                  for (final (icon, label) in pages)
+                    NavigationDestination(
+                      icon: Icon(icon),
+                      tooltip: label,
+                      label: label,
+                    ),
+                ],
+              ),
+        body: SafeArea(
+          child: Row(
+            children: [
+              if (wide) ...[
+                SizedBox(
+                  width: 232,
+                  child: ListView(
+                    padding: Space.inset,
+                    children: [
+                      for (final (i, item) in pages.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: ListTile(
+                            selected: i == selected,
+                            selectedTileColor: colors.primary,
+                            selectedColor: colors.onPrimary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            leading: Icon(item.$1),
+                            title: Text(item.$2),
+                            onTap: () => change(i),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                VerticalDivider(width: 1, color: colors.outlineVariant),
+              ],
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scroll,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1040),
+                      child: Padding(
+                        padding: EdgeInsets.all(
+                          wide ? Space.page : Space.medium,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (p.storageError) Text(s.storageError),
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                pages[selected].$2,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineMedium,
+                              ),
+                            ),
+                            Space.gap,
+                            page,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

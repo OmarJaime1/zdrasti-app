@@ -26,7 +26,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
       - run: flutter gen-l10n
-      - run: dart format --output=none --set-exit-if-changed lib/main.dart test
+      - run: dart format --output=none --set-exit-if-changed lib/*.dart test
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web
