@@ -1,0 +1,95 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+abstract interface class PreferenceStore {
+  Future<String?> read();
+  Future<void> write(String value);
+}
+
+class DeviceStore implements PreferenceStore {
+  static const key = 'zdrasti.preferences.v1';
+  @override
+  Future<String?> read() => SharedPreferencesAsync().getString(key);
+  @override
+  Future<void> write(String value) =>
+      SharedPreferencesAsync().setString(key, value);
+}
+
+enum Motion { system, on, off }
+
+class Preferences extends ChangeNotifier {
+  Preferences(this.store);
+  final PreferenceStore store;
+  String ui = 'en', instruction = 'en';
+  ThemeMode mode = ThemeMode.system;
+  Motion motion = Motion.system;
+  bool winter = false,
+      muteMusic = false,
+      muteEffects = false,
+      storageError = false;
+  double music = .6, effects = .6;
+  Future<void> _pending = Future.value();
+  Future<void> get saved => _pending;
+
+  static Future<Preferences> load(PreferenceStore store) async {
+    final p = Preferences(store);
+    try {
+      final raw = await store.read();
+      if (raw == null) return p;
+      final data = jsonDecode(raw);
+      if (data is! Map<String, dynamic>) return p;
+      double volume(Object? v) =>
+          v is num && v >= 0 && v <= 1 ? v.toDouble() : .6;
+      p.ui = data['ui'] == 'es' ? 'es' : 'en';
+      p.instruction = data['instruction'] == 'es' ? 'es' : 'en';
+      p.mode = ThemeMode.values.firstWhere(
+        (v) => v.name == data['mode'],
+        orElse: () => ThemeMode.system,
+      );
+      p.motion = Motion.values.firstWhere(
+        (v) => v.name == data['motion'],
+        orElse: () => Motion.system,
+      );
+      p.winter = data['winter'] == true;
+      p.music = volume(data['music']);
+      p.effects = volume(data['effects']);
+      p.muteMusic = data['muteMusic'] == true;
+      p.muteEffects = data['muteEffects'] == true;
+    } on FormatException {
+      return p;
+    } catch (_) {
+      p.storageError = true;
+    }
+    return p;
+  }
+
+  bool reduced(bool platform) =>
+      motion == Motion.system ? platform : motion == Motion.on;
+
+  void update(void Function() change) {
+    change();
+    final snapshot = jsonEncode({
+      'ui': ui,
+      'instruction': instruction,
+      'mode': mode.name,
+      'motion': motion.name,
+      'winter': winter,
+      'music': music,
+      'effects': effects,
+      'muteMusic': muteMusic,
+      'muteEffects': muteEffects,
+    });
+    _pending = _pending.then((_) async {
+      try {
+        await store.write(snapshot);
+      } catch (_) {
+        if (!storageError) {
+          storageError = true;
+          notifyListeners();
+        }
+      }
+    });
+    notifyListeners();
+  }
+}

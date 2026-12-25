@@ -1,11 +1,11 @@
 # Zdrasti 2.0 roadmap
-No deadlines; progress based on quality gates. Current: DEV-001 merged; UI-001 ready for implementation. v2 starts from dev for reference; no legacy application code changed by planning commit.
+No deadlines; progress based on quality gates. Current: DEV-001 merged; UI-001 implemented for review. v2 starts from dev for reference; no legacy application code changed by planning commit.
 
 | Phase | Deliverable | Status |
 |---|---|---|
 | 00 | Product vision, legacy review, branch, project rules | Draft ready |
 | 01 | Kuker and country/world/chapter map concepts, confirmed preferences, brand and responsive UI | In progress |
-| 02 | Technical spikes: map, animation, offline web, Flutter setup and CI | DEV-001 complete (PR #1); UI-001 ready. See [checks](DEVELOPMENT.md) |
+| 02 | Technical spikes: map, animation, offline web, Flutter setup and CI | DEV-001 complete (PR #1); UI-001 pending owner review. See [checks](DEVELOPMENT.md) |
 | 03 | CEFR curriculum framework and validated Sofia lesson content | Not started |
 | 04 | Playable offline Sofia vertical slice | Not started |
 | 05 | Reusable game systems, accessible wardrobe and assessments | Not started |
@@ -17,4 +17,4 @@ No deadlines; progress based on quality gates. Current: DEV-001 merged; UI-001 r
 | 11 | Web/mobile releases | Not started |
 | 12 | Additional CEFR worlds and ongoing improvements | Not started |
 
-Next: implement [UI-001](tasks/UI-001.md) in one scoped Codex session, then review and visually test. Android/iOS builds remain unverified and are deferred pending SDK availability; no release claim. UI_WIREFRAMES.md contains preliminary mobile and desktop layouts; A1 world artwork and final design remain pending. See BACKLOG.md for dependencies. Confirmed design preferences are in DECISIONS.md. Establish design tokens and implement isolated KUK-001 and MAP-001 technical spikes before full architecture decisions. Record acceptance criteria and test results for each. Review the original assets only for potential reuse; no obligation to reuse. Use existing Plus allowance, avoid paid infrastructure until justified. Actual concept image files should be committed when transfer is available; written briefs are already the durable source of truth.
+Next: review the [UI-001](tasks/UI-001.md) visual direction and [test evidence](DEVELOPMENT.md). Android/iOS builds remain unverified and are deferred pending SDK availability; no release claim. UI_WIREFRAMES.md contains preliminary mobile and desktop layouts; A1 world artwork and final design remain pending. See BACKLOG.md for dependencies. Confirmed design preferences are in DECISIONS.md. Establish design tokens and implement isolated KUK-001 and MAP-001 technical spikes before full architecture decisions. Record acceptance criteria and test results for each. Review the original assets only for potential reuse; no obligation to reuse. Use existing Plus allowance, avoid paid infrastructure until justified. Actual concept image files should be committed when transfer is available; written briefs are already the durable source of truth.
