@@ -3,7 +3,7 @@ No schedule pressure. One scoped Codex assignment at a time; each requires revie
 | ID | Scope | Dependency | Status |
 |---|---|---|---|
 | DEV-001 | Fresh Flutter foundation, responsive shell, localization, tests | none | Complete (PR #1 merged) |
-| UI-001 | Refine shell, persistent settings and sample interaction | DEV-001 | Pending review |
+| UI-001 | Refine shell, persistent settings and sample interaction | DEV-001 | Complete (PR #2 merged; owner approved) |
 | KUK-001 | Reactive layered mascot spike, offline sleeping cap | DEV-001 | Planned |
 | MAP-001 | Data-driven pannable map spike, node states, accessible list | DEV-001 | Planned |
 | OFF-001 | Validate local storage, offline reload and content pack behavior on web/mobile | DEV-001 | Planned |
