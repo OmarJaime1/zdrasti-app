@@ -13,3 +13,5 @@ Idle breathing/blink, wave, correct-answer celebration and bell, encouraging ret
 
 ## KUK-001 experiment
 Create a development-only Flutter playground for idle, wave, happy, encourage, thinking and offline/online transitions. At least two interchangeable fur/sash variants and a temporary sleeping cap; local outfit persistence; simulate connectivity, with real reachability handled separately later. Use placeholders clearly marked until final art is rigged. Prefer simple Flutter animations initially; compare Rive and Flame for production with evidence. Test state precedence, restored outfit, rapid triggers, reduced motion and responsive web/mobile layout. Report actual tests and limitations; no paid services or final rig assumptions.
+
+Implementation assignment: [KUK-001](tasks/KUK-001.md). For this spike, the offline switch is simulated only; prototype art is temporary, audio is deferred, and the sample lesson uses a shared lightweight presentation component. Compare candidate engines conceptually, not through parallel builds. Final art and rig remain open.
