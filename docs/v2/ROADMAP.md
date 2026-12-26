@@ -1,11 +1,11 @@
 # Zdrasti 2.0 roadmap
-No deadlines; progress based on quality gates. Current: DEV-001 and UI-001 merged; KUK-001 pending owner review. v2 starts from dev for reference; no legacy application code changed by planning commit.
+No deadlines; progress based on quality gates. Current: DEV-001, UI-001 and KUK-001 merged; MAP-001 is next. v2 starts from dev for reference; no legacy application code changed by planning commit.
 
 | Phase | Deliverable | Status |
 |---|---|---|
 | 00 | Product vision, legacy review, branch, project rules | Draft ready |
 | 01 | Kuker and country/world/chapter map concepts, confirmed preferences, brand and responsive UI | In progress |
-| 02 | Technical spikes: map, animation, offline web, Flutter setup and CI | DEV-001 complete (PR #1); UI-001 complete (PR #2); KUK-001 pending review. See [checks](DEVELOPMENT.md) |
+| 02 | Technical spikes: map, animation, offline web, Flutter setup and CI | DEV-001 complete (PR #1); UI-001 complete (PR #2); KUK-001 complete (PR #3). See [checks](DEVELOPMENT.md) |
 | 03 | CEFR curriculum framework and validated Sofia lesson content | Not started |
 | 04 | Playable offline Sofia vertical slice | Not started |
 | 05 | Reusable game systems, accessible wardrobe and assessments | Not started |
@@ -17,4 +17,4 @@ No deadlines; progress based on quality gates. Current: DEV-001 and UI-001 merge
 | 11 | Web/mobile releases | Not started |
 | 12 | Additional CEFR worlds and ongoing improvements | Not started |
 
-Next: review the [KUK-001](tasks/KUK-001.md) prototype and [verification notes](DEVELOPMENT.md); UI-001 owner-approved, reported 12 tests passing and successful GitHub CI run 51789227935. Native builds, full screen-reader testing and curriculum review remain pending. Android/iOS builds remain unverified and are deferred pending SDK availability; no release claim. UI_WIREFRAMES.md contains preliminary mobile and desktop layouts; A1 world artwork and final design remain pending. See BACKLOG.md for dependencies. Confirmed design preferences are in DECISIONS.md. Establish design tokens and implement isolated KUK-001 and MAP-001 technical spikes before full architecture decisions. Record acceptance criteria and test results for each. Review the original assets only for potential reuse; no obligation to reuse. Use existing Plus allowance, avoid paid infrastructure until justified. Actual concept image files should be committed when transfer is available; written briefs are already the durable source of truth.
+Next: define a bounded MAP-001 interactive map spike. KUK-001 merged with owner authorization after code review and successful CI run 51918882923; final art, actual reachability, native builds and performance verification remain pending. See [verification notes](DEVELOPMENT.md); UI-001 owner-approved, reported 12 tests passing and successful GitHub CI run 51789227935. Native builds, full screen-reader testing and curriculum review remain pending. Android/iOS builds remain unverified and are deferred pending SDK availability; no release claim. UI_WIREFRAMES.md contains preliminary mobile and desktop layouts; A1 world artwork and final design remain pending. See BACKLOG.md for dependencies. Confirmed design preferences are in DECISIONS.md. Establish design tokens and implement the remaining isolated MAP-001 technical spike before full architecture decisions. Record acceptance criteria and test results for each. Review the original assets only for potential reuse; no obligation to reuse. Use existing Plus allowance, avoid paid infrastructure until justified. Actual concept image files should be committed when transfer is available; written briefs are already the durable source of truth.
