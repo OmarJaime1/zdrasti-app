@@ -68,36 +68,6 @@ class Teacher extends StatelessWidget {
   }
 }
 
-class Kuker extends StatelessWidget {
-  const Kuker({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Card(
-          child: Padding(
-            padding: Space.inset,
-            child: Column(
-              children: [
-                Icon(
-                  Icons.pets_outlined,
-                  size: 100,
-                  color: Theme.of(context).colorScheme.secondary,
-                ),
-                Space.gap,
-                Text(s.companion),
-              ],
-            ),
-          ),
-        ),
-        Planned(Icons.checkroom, s.wardrobe),
-      ],
-    );
-  }
-}
-
 class Profile extends StatelessWidget {
   const Profile({super.key, required this.p});
   final Preferences p;

@@ -72,3 +72,23 @@ The change covers app/lib (entry point, shell, theme, preferences, destinations,
 From `app/`, `flutter pub get` and `flutter gen-l10n` succeeded. The formatting command above checked nine handwritten files with zero changes. `flutter analyze` found no issues. `flutter test --reporter expanded` passed all 12 tests. `flutter build web` passed in 57 seconds including the Wasm dry run. Run checks inside the new package. A separate repository-root analysis also picked up unresolved legacy dependencies.
 
 Chrome inspection covered the release build at desktop width in English and Spanish, light and dark themes, and a 360 × 700 embedded viewport. Spanish and dark mode survived a fresh app load on the same origin. English answer choices and feedback appeared alongside Spanish controls. The postcard was clipped to its own bounds after inspection. Widget coverage includes 320 × 568 and 1280 × 800 at 200% text, tablet navigation, keyboard selection, selected semantic and target-size guidelines, color contrast, storage restoration and ordered writes. No full screen-reader audit or physical phone test. Android SDK unavailable and iOS requires macOS and Xcode.
+
+## KUK-001 review
+
+Run the existing Chrome command above and open **Kuker**. Use Wave, Celebrate, Encourage and Think in quick succession. Rest cancels the current reaction. Choose Cream or Cocoa, Folk red or Teal, and None or Forest hat. Changes save immediately using the existing local preference queue. Old or invalid slots fall back independently.
+
+1. Choose Forest hat and enable **Simulate offline mode**. Try a reaction. The cap remains visible, then the companion sleeps again. Reconnect to restore the hat. Change the hat during simulation to check that the latest selection wins.
+2. While simulating offline, open Adventure and Continue. A wrong answer gets encouragement, retry prompts thinking, and the correct answer triggers celebration. Text feedback remains authoritative. The simulation tests presentation only. It never checks a network or guarantees offline content.
+3. Reload on the same origin. The outfit should return without a cap or simulated status carried over. Under Profile, set Reduce motion to On and try the poses again. System follows the platform setting.
+4. Review the small and large character, contrast, keyboard access and wording before approving the prototype. Final rig, production assets, wardrobe inventory, sound and real connectivity remain deferred.
+
+Changes cover app/lib/kuker_state.dart, kuker_art.dart and kuker.dart, integration in shell, lesson, destinations and preferences, both ARBs, app/test/kuker_test.dart and v2 tracking documents. All new Dart sources fit the existing scoped CI formatting paths.
+
+### KUK-001 evidence on Windows
+
+Flutter 3.44.9 and Dart 3.12.2, from `app/`. No dependency changes.
+
+- `flutter pub get` and `flutter gen-l10n` succeeded.
+- `dart format --output=none --set-exit-if-changed (Get-ChildItem lib/*.dart).FullName test` checked 13 handwritten files, zero changes. `flutter analyze` reported no issues.
+- `flutter test --reporter expanded` passed 20 tests. Coverage includes repeated triggers and disposal, legacy and corrupt outfits, rapid saves, simulated offline study and reconstruction, keyboard activation, descriptive semantics, static poses with no scheduled frames, system motion overrides, and layouts at 320 × 568 and 1280 × 800 with 200% text.
+- `flutter build web` passed in 59.4 seconds including the Wasm dry run. Chrome desktop inspection on 127.0.0.1:8731 covered both palettes, cream/red and cocoa/teal outfits, the forest hat after reload, simulation, celebration with cap, reconnect, reduced-motion thinking and compact lesson celebration. Small screens were checked with widget tests. No physical device, performance benchmark, full screen-reader audit or native builds. Android SDK unavailable and iOS requires macOS and Xcode.
