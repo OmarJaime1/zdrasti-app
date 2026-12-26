@@ -20,3 +20,6 @@ Prototype Flutter InteractiveViewer or custom viewport first, compare Flame only
 
 ## Acceptance for first map spike
 One data-driven Sofia chapter renders at mobile and desktop sizes; select and resume lessons; unlock next node only when prerequisites met; persist local progress; guardian locked until required lessons pass; optional hotspot; keyboard/list alternative; no internet required for bundled content. Document rendering tradeoffs before locking engine. Exact city mapping, art, lesson count and world names are provisional.
+
+## MAP-001 implementation boundary
+See [MAP-001](tasks/MAP-001.md). The first spike uses a schematic country/A1 hierarchy and one detailed Sofia prototype, the existing directions sample plus a clearly labeled test checkpoint, and a guardian preview that cannot award assessment completion. This demonstrates graph rules and local demo progress only. Final lesson sequence, artwork, offline launch and real mastery remain deferred; no final curriculum decision is implied.

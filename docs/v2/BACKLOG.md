@@ -5,7 +5,7 @@ No schedule pressure. One scoped Codex assignment at a time; each requires revie
 | DEV-001 | Fresh Flutter foundation, responsive shell, localization, tests | none | Complete (PR #1 merged) |
 | UI-001 | Refine shell, persistent settings and sample interaction | DEV-001 | Complete (PR #2 merged; owner approved) |
 | KUK-001 | Reactive layered mascot spike, outfit persistence and simulated offline cap | DEV-001, UI-001 | Complete (PR #3 merged) |
-| MAP-001 | Data-driven pannable map spike, node states, accessible list | DEV-001 | Planned |
+| MAP-001 | Pannable map spike, demo unlocks, local progress and accessible list | DEV-001, UI-001, KUK-001 | Ready |
 | OFF-001 | Validate local storage, offline reload and content pack behavior on web/mobile | DEV-001 | Planned |
 | LRN-001 | Versioned lesson model and deterministic exercise engine | OFF-001, curriculum review | Planned |
 | GAME-001 | Integrate small Sofia adventure and chapter guardian | UI-001, KUK-001, MAP-001, LRN-001 | Planned |
