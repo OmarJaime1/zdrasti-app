@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'adventure.dart';
+import 'kuker.dart';
+import 'kuker_state.dart';
 import 'destinations.dart';
 import 'l10n/app_localizations.dart';
 import 'lesson.dart';
@@ -17,14 +19,19 @@ class _ShellState extends State<Shell> {
   int selected = 0;
   int level = 2;
   final session = LessonSession();
+  final companion = KukerController();
   final scroll = ScrollController();
   @override
   void dispose() {
+    companion.dispose();
     scroll.dispose();
     super.dispose();
   }
 
   void change(int page, {int? depth}) {
+    if (selected == 3 && page != 3) {
+      companion.react(Pose.idle);
+    }
     if (scroll.hasClients) scroll.jumpTo(0);
     setState(() {
       selected = page;
@@ -44,6 +51,8 @@ class _ShellState extends State<Shell> {
             : const Duration(milliseconds: 150),
         pageBuilder: (_, animation, secondary) => Lesson(
           session: session,
+          outfit: widget.preferences.outfit,
+          offline: companion.offline,
           instruction: widget.preferences.instruction,
         ),
         transitionsBuilder: (_, animation, secondary, child) =>
@@ -77,7 +86,7 @@ class _ShellState extends State<Shell> {
       ),
       1 => const Study(),
       2 => Teacher(onStudy: () => change(1)),
-      3 => const Kuker(),
+      3 => Kuker(preferences: p, controller: companion),
       _ => Profile(p: p),
     };
     return PopScope(

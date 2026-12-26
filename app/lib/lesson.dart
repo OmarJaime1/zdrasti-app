@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'l10n/app_localizations.dart';
 import 'theme.dart';
+import 'kuker.dart';
+import 'kuker_state.dart';
 
 // Unreviewed preview content. Only the answer ID and step live in memory.
 abstract final class Directions {
@@ -19,7 +21,15 @@ class LessonSession {
 }
 
 class Lesson extends StatefulWidget {
-  const Lesson({super.key, required this.session, required this.instruction});
+  const Lesson({
+    super.key,
+    required this.session,
+    required this.instruction,
+    required this.outfit,
+    required this.offline,
+  });
+  final Outfit outfit;
+  final bool offline;
   final LessonSession session;
   final String instruction;
   @override
@@ -28,6 +38,19 @@ class Lesson extends StatefulWidget {
 
 class _LessonState extends State<Lesson> {
   final action = GlobalKey();
+  late final KukerController companion;
+  @override
+  void initState() {
+    super.initState();
+    companion = KukerController()..simulate(widget.offline);
+  }
+
+  @override
+  void dispose() {
+    companion.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
@@ -44,9 +67,11 @@ class _LessonState extends State<Lesson> {
       }
       setState(() {
         if (state.checked) {
+          companion.react(Pose.thinking);
           state.reset();
         } else {
           state.checked = true;
+          companion.react(correct ? Pose.happy : Pose.encourage);
         }
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -132,6 +157,11 @@ class _LessonState extends State<Lesson> {
                         ),
                       ),
                     ),
+                  Companion(
+                    controller: companion,
+                    outfit: widget.outfit,
+                    compact: true,
+                  ),
                   FilledButton(
                     key: action,
                     onPressed: state.choice == null ? null : submit,

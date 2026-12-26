@@ -28,3 +28,10 @@ Keep the new package in `app/` with provisional identifiers `org.example.zdrasti
 - Store one versioned JSON snapshot under `zdrasti.preferences.v1` with SharedPreferencesAsync. Queue writes per app instance to preserve edit order. Only non-sensitive preferences belong here. Multiple browser tabs can still overwrite each other's changes.
 - The interface locale controls navigation and actions. The independently selected instruction locale controls the question, answers and feedback. Both start in English.
 - Keep the unreviewed directions preview (`a1.sofia.directions.metro.v1`) in memory. Back preserves the attempt, Finish clears it. No learner record is created. This narrows the broader design brief to UI-001.
+
+## KUK-001 provisional companion approach
+
+- Use an original Flutter CustomPainter in a square 260-unit coordinate system. Named pivots attach the head, hat, paw, bag and bell. A repaint boundary isolates the illustration. One component serves the playground and the lesson. The art is temporary and uses no imported assets.
+- Each view owns a lightweight reaction controller. A new trigger cancels the previous two-second expiry. Reconnecting clears the cap immediately and wakes a resting companion. An ongoing reaction keeps priority. The shell shares the simulation flag with the sample when opening it. Only compatible fur, sash and head IDs enter the existing ordered preference snapshot.
+- Rest uses two bounded breaths in five seconds, with a blink when awake. Reduced motion renders the chosen pose directly. The state still expires to rest without an animated transition.
+- Flutter keeps this small experiment dependency-free beyond the existing stack. Consider Rive if artist-authored interpolation and state machines justify an asset pipeline and runtime. Consider Flame if many interacting sprites need coordinated updates in a scene. Compare frame times, memory, startup, binary size, battery use, attachment fidelity and authoring effort on target devices before switching. None of those costs have been benchmarked.
