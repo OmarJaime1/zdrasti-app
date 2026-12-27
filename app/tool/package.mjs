@@ -1,5 +1,5 @@
 // Run from app/ after flutter build web. Ship only the packaged directory.
-import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -8,15 +8,22 @@ const read = file => readFileSync(file, 'utf8');
 const flutter = JSON.parse(read('.dart_tool/package_config.json')).packages
   .find(p => p.name === 'flutter');
 const fonts = resolve(fileURLToPath(flutter.rootUri), '../../bin/cache/artifacts/material_fonts');
+// Flutter's extracted filenames can differ in case across host platforms.
+const fontFiles = new Map(readdirSync(fonts).map(file => [file.toLowerCase(), file]));
+function sdkFont(name) {
+  const file = fontFiles.get(name);
+  if (!file) throw Error('Missing SDK font asset ' + name + ' in ' + [...fontFiles.values()]);
+  return resolve(fonts, file);
+}
 const path = name => 'build/web/' + name;
 const fontFile = path('assets/FontManifest.json');
 const families = JSON.parse(read(fontFile)).filter(f => f.family !== 'Roboto');
 const roboto = ['regular','medium','bold','black'].map((style, i) => {
   const name = 'roboto-' + style + '.ttf';
-  copyFileSync(resolve(fonts, name), path('assets/fonts/' + name));
+  copyFileSync(sdkFont(name), path('assets/fonts/' + name));
   return {asset:'fonts/' + name, weight:[400,500,700,900][i]};
 });
-copyFileSync(resolve(fonts, 'roboto_license.txt'), path('roboto_license.txt'));
+copyFileSync(sdkFont('roboto_license.txt'), path('roboto_license.txt'));
 families.push({family:'Roboto', fonts:roboto});
 writeFileSync(fontFile, JSON.stringify(families));
 
