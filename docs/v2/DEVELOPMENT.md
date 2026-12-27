@@ -92,3 +92,32 @@ Flutter 3.44.9 and Dart 3.12.2, from `app/`. No dependency changes.
 - `dart format --output=none --set-exit-if-changed (Get-ChildItem lib/*.dart).FullName test` checked 13 handwritten files, zero changes. `flutter analyze` reported no issues.
 - `flutter test --reporter expanded` passed 20 tests. Coverage includes repeated triggers and disposal, legacy and corrupt outfits, rapid saves, simulated offline study and reconstruction, keyboard activation, descriptive semantics, static poses with no scheduled frames, system motion overrides, and layouts at 320 × 568 and 1280 × 800 with 200% text.
 - `flutter build web` passed in 59.4 seconds including the Wasm dry run. Chrome desktop inspection on 127.0.0.1:8731 covered both palettes, cream/red and cocoa/teal outfits, the forest hat after reload, simulation, celebration with cap, reconnect, reduced-motion thinking and compact lesson celebration. Small screens were checked with widget tests. No physical device, performance benchmark, full screen-reader audit or native builds. Android SDK unavailable and iOS requires macOS and Xcode.
+
+## MAP-001 — pending owner review
+
+The temporary route demonstrates navigation and unlocks only. It has no approved curriculum sequence, assessment, XP or learner record. Review the schematic artwork and interaction before adopting the design.
+
+From app/ in PowerShell with Flutter 3.44.9 and Dart 3.12.2, all checks passed.
+
+```powershell
+flutter pub get
+flutter gen-l10n
+dart format --output=none --set-exit-if-changed (Get-ChildItem lib/*.dart).FullName test
+flutter analyze
+flutter test --reporter expanded
+flutter build web
+```
+
+Formatting checked 17 handwritten files with zero changes. Analysis found no issues. All 30 tests passed and the release web build passed including the Wasm dry run. Existing PR checks include the new top-level Dart sources and tests.
+
+- map_graph.dart defines IDs, prerequisites and progress. preferences.dart stores validated state. map_terrain.dart and map_view.dart draw the maps and move the equipped Kuker. adventure.dart, lesson.dart, shell.dart and both locale ARBs connect navigation, actions and successful Finish.
+- map_test.dart covers graph integrity, unlocks, replay, invalid saves, reconstruction, reset, keyboard semantics, gestures, motion and resizing including 320 × 568 and 1280 × 800 at 200% text. shell_test.dart and kuker_test.dart account for country entry and persisted demo progress. DECISIONS records implementation limits. ROADMAP, BACKLOG and the task record track review.
+
+### Replay the checks
+
+1. With port 8731 free, run `flutter run -d chrome --web-port 8731`. Use the same profile, host and port for reloads. Confirm reset map preview progress to clear the route while retaining settings and outfit.
+2. Select a planned gateway, then open A1 → Sofia and navigate back. Drag inside the map, pinch or use the mouse wheel to zoom, then select a pin. Trackpad scrolling may pan depending on platform. Use +/− and reset to reframe. Scroll outside the map to move the page. Try Tab and Enter and compare list details with map selections.
+3. Inspect the locked tram and guardian. Continue from any level. Try a wrong answer or leave after checking. Only correct Finish unlocks the tram. Complete the test checkpoint to open the guardian preview. Replay via the metro. The dog is optional. Compare the equipped marker with reduced motion on and off.
+4. Reload and verify location and completions. Active answers and camera transforms are transient. Blocked storage may prevent restoration and concurrent tabs can overwrite each other.
+
+Inspected the release build in Windows Chrome on desktop and in a 360 × 700 viewport, including Spanish and English, light and dark appearance, pan, zoom, selection, list, reduced motion and same-origin reload. Native builds remain unverified (Android SDK unavailable, iOS requires macOS). Physical devices, full screen-reader testing, performance profiling and cold-start offline web support remain unverified.

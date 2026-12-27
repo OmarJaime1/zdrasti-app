@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'map_graph.dart';
 import 'kuker_state.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +23,7 @@ enum Motion { system, on, off }
 class Preferences extends ChangeNotifier {
   Preferences(this.store);
   final PreferenceStore store;
+  MapProgress progress = const MapProgress();
   Outfit outfit = const Outfit();
   String ui = 'en', instruction = 'en';
   ThemeMode mode = ThemeMode.system;
@@ -43,6 +45,7 @@ class Preferences extends ChangeNotifier {
       if (data is! Map<String, dynamic>) return p;
       double volume(Object? v) =>
           v is num && v >= 0 && v <= 1 ? v.toDouble() : .6;
+      p.progress = MapProgress.restore(data['map']);
       p.outfit = Outfit.restore(data['outfit']);
       p.ui = data['ui'] == 'es' ? 'es' : 'en';
       p.instruction = data['instruction'] == 'es' ? 'es' : 'en';
@@ -73,6 +76,7 @@ class Preferences extends ChangeNotifier {
   void update(void Function() change) {
     change();
     final snapshot = jsonEncode({
+      'map': progress.toJson(),
       'outfit': outfit.toJson(),
       'ui': ui,
       'instruction': instruction,

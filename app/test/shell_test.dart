@@ -56,11 +56,11 @@ void main() {
 
   testWidgets('Bulgaria to Sofia and back, Teacher links to Study', (t) async {
     await start(t, const Size(768, 1024));
-    await tap(t, find.text('Bulgaria'));
+    expect(find.text('Bulgaria'), findsOneWidget);
     expect(find.text('Everyday Bulgarian'), findsOneWidget);
-    await tap(t, find.text('A1'));
-    await tap(t, find.text('Sofia'));
-    expect(find.text('Chapter lessons'), findsOneWidget);
+    await tap(t, find.text('Explore A1'));
+    await tap(t, find.text('Explore Sofia'));
+    expect(find.text('Asking for directions'), findsOneWidget);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.text('Explore the capital'), findsOneWidget);
@@ -215,7 +215,7 @@ void main() {
 
   testWidgets('Adventure opens a demo and supports back', (tester) async {
     await start(tester, const Size(360, 640));
-    expect(find.text('Illustration · Map preview'), findsOneWidget);
+    expect(find.text('Bulgaria'), findsOneWidget);
     await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();

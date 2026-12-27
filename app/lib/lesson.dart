@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'l10n/app_localizations.dart';
 import 'theme.dart';
+import 'map_graph.dart';
 import 'kuker.dart';
 import 'kuker_state.dart';
 
 // Unreviewed preview content. Only the answer ID and step live in memory.
 abstract final class Directions {
-  static const id = 'a1.sofia.directions.metro.v1';
+  static const id = directionsContent;
   static const phrase = 'Извинете, къде е метрото?';
   static const answer = 'metro';
 }
@@ -62,7 +63,7 @@ class _LessonState extends State<Lesson> {
     void submit() {
       if (state.checked && correct) {
         state.reset();
-        Navigator.pop(context);
+        Navigator.pop(context, Directions.id);
         return;
       }
       setState(() {
