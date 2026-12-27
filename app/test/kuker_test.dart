@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:async';
+import 'package:zdrasti_preview/network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +19,19 @@ Future<void> hit(WidgetTester t, Finder target) async {
 }
 
 KukerArt art(WidgetTester t) => t.widget<KukerArt>(find.byType(KukerArt));
+
+class FakeNetwork implements NetworkSource {
+  final events = StreamController<LinkState>.broadcast(sync: true);
+  LinkState initial = LinkState.available;
+  @override
+  Stream<LinkState> get changes => events.stream;
+  @override
+  Future<LinkState> check() async => initial;
+  Future<void> send(WidgetTester t, bool offline) async {
+    events.add(offline ? LinkState.offline : LinkState.available);
+    await t.pump();
+  }
+}
 
 void main() {
   testWidgets('Static poses schedule no animation frames', (t) async {
@@ -43,12 +58,14 @@ void main() {
       addTearDown(t.view.reset);
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       final p = Preferences(Memory())..ui = 'es';
-      await t.pumpWidget(Zdrasti(preferences: p));
+      final network = FakeNetwork();
+      await t.pumpWidget(Zdrasti(preferences: p, network: network));
       await t.pumpAndSettle();
       await hit(t, find.byTooltip('Kuker'));
       await hit(t, find.text('Sombrero verde'));
       expect(art(t).outfit.head, Variant.hat);
-      await hit(t, find.text('Simular modo sin conexión'));
+      await network.send(t, true);
+      expect(find.text('Sin conexión'), findsOneWidget);
       expect(art(t).cap, isTrue);
       await hit(t, find.text('Animar'));
       expect(art(t).pose, Pose.encourage);
@@ -59,7 +76,7 @@ void main() {
   testWidgets('Replacement, priority, expiry, wake and disposal', (t) async {
     final c = KukerController();
     expect(c.pose, Pose.idle);
-    c.simulate(true);
+    c.setOffline(true);
     expect(c.pose, Pose.sleepy);
     c.react(Pose.wave);
     await t.pump(const Duration(seconds: 1));
@@ -68,12 +85,12 @@ void main() {
     expect(c.pose, Pose.wave);
     c.react(Pose.encourage);
     c.react(Pose.happy);
-    c.simulate(false);
+    c.setOffline(false);
     expect(c.pose, Pose.happy);
-    c.simulate(true);
+    c.setOffline(true);
     await t.pump(KukerController.duration);
     expect(c.pose, Pose.sleepy);
-    c.simulate(false);
+    c.setOffline(false);
     expect(c.pose, Pose.wake);
     await t.pump(KukerController.duration);
     expect(c.pose, Pose.idle);
@@ -122,7 +139,8 @@ void main() {
   ) async {
     final store = Memory();
     final p = Preferences(store)..motion = Motion.on;
-    await t.pumpWidget(Zdrasti(preferences: p));
+    final network = FakeNetwork();
+    await t.pumpWidget(Zdrasti(preferences: p, network: network));
     await t.pumpAndSettle();
     await hit(t, find.text('Kuker'));
     for (final v in [
@@ -139,7 +157,7 @@ void main() {
       await hit(t, find.byKey(ValueKey(v.id)));
       expect(art(t).outfit.at(v.slot), v);
     }
-    await hit(t, find.text('Simulate offline mode'));
+    await network.send(t, true);
     expect(art(t).cap, isTrue);
     expect(art(t).pose, Pose.sleepy);
     await p.saved;
@@ -149,7 +167,18 @@ void main() {
     expect(art(t).pose, Pose.wave);
     expect(art(t).cap, isTrue);
     await hit(t, find.text('Adventure').first);
+    expect(art(t).pose, Pose.sleepy);
+    await network.send(t, false);
+    expect(art(t).cap, isFalse);
+    await network.send(t, true);
+    expect(art(t).cap, isTrue);
     await hit(t, find.text('Continue'));
+    await network.send(t, false);
+    expect(art(t).outfit.head, Variant.hat);
+    expect(art(t).cap, isFalse);
+    await network.send(t, true);
+    expect(art(t).pose, Pose.sleepy);
+    expect(find.text('Offline'), findsOneWidget);
     expect(art(t).outfit.head, Variant.hat);
     await hit(t, find.text('A bakery'));
     await hit(t, find.text('Check'));
@@ -166,11 +195,11 @@ void main() {
     await hit(t, find.text('Finish'));
     await hit(t, find.text('Kuker'));
     expect(art(t).cap, isTrue);
-    await hit(t, find.text('Simulate offline mode'));
+    await network.send(t, false);
     expect(art(t).pose, Pose.wake);
     expect(art(t).cap, isFalse);
     expect(art(t).outfit.head, Variant.hat);
-    await hit(t, find.text('Simulate offline mode'));
+    await network.send(t, true);
     await t.pumpWidget(const SizedBox());
     await p.saved;
     final before = jsonDecode(raw) as Map;

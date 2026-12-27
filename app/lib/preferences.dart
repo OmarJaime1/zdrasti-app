@@ -42,7 +42,10 @@ class Preferences extends ChangeNotifier {
       final raw = await store.read();
       if (raw == null) return p;
       final data = jsonDecode(raw);
-      if (data is! Map<String, dynamic>) return p;
+      if (data is! Map<String, dynamic>) {
+        p.storageError = true;
+        return p;
+      }
       double volume(Object? v) =>
           v is num && v >= 0 && v <= 1 ? v.toDouble() : .6;
       p.progress = MapProgress.restore(data['map']);
@@ -62,8 +65,6 @@ class Preferences extends ChangeNotifier {
       p.effects = volume(data['effects']);
       p.muteMusic = data['muteMusic'] == true;
       p.muteEffects = data['muteEffects'] == true;
-    } on FormatException {
-      return p;
     } catch (_) {
       p.storageError = true;
     }

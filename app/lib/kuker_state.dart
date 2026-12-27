@@ -59,10 +59,12 @@ class KukerController extends ChangeNotifier {
   int _sequence = 0;
   int get sequence => _sequence;
 
-  void simulate(bool value) {
+  void setOffline(bool value) {
     if (value == offline) return;
     _offline = value;
-    if (_reaction == null && !offline) {
+    if (offline && _reaction == Pose.wake) {
+      react(Pose.idle);
+    } else if (_reaction == null && !offline) {
       react(Pose.wake);
     } else {
       notifyListeners();

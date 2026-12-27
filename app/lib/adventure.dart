@@ -15,7 +15,7 @@ class Adventure extends StatefulWidget {
   });
   final Preferences preferences;
   final ValueChanged<Region> navigate;
-  final VoidCallback onLesson;
+  final VoidCallback? onLesson;
   final bool offline;
   @override
   State<Adventure> createState() => _AdventureState();
@@ -85,7 +85,7 @@ class _AdventureState extends State<Adventure> {
     final description = switch (node.copy) {
       CopyKey.a1 => s.gateway,
       CopyKey.sofia => s.chapter,
-      CopyKey.metro => s.estimate,
+      CopyKey.metro => widget.onLesson == null ? s.packMissing : s.estimate,
       CopyKey.tram => status == Availability.locked ? s.tramLocked : s.tramNote,
       CopyKey.guardian =>
         status == Availability.locked ? s.guardianLocked : s.guardianNote,
@@ -106,7 +106,7 @@ class _AdventureState extends State<Adventure> {
       if (node.destination != null) {
         widget.navigate(node.destination!);
       } else if (node.kind == StopKind.lesson) {
-        widget.onLesson();
+        widget.onLesson?.call();
       } else if (node.kind == StopKind.checkpoint) {
         p.update(() => p.progress = p.progress.complete(node.id));
       }
@@ -138,7 +138,13 @@ class _AdventureState extends State<Adventure> {
             Text(description),
             if (progress.eligible(node) && action != null) ...[
               Space.gap,
-              FilledButton(onPressed: activate, child: Text(action)),
+              FilledButton(
+                onPressed:
+                    node.kind == StopKind.lesson && widget.onLesson == null
+                    ? null
+                    : activate,
+                child: Text(action),
+              ),
             ],
           ],
         ),
@@ -173,6 +179,7 @@ class _AdventureState extends State<Adventure> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.onLesson == null) Text(s.packMissing),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           runSpacing: 8,
@@ -180,13 +187,15 @@ class _AdventureState extends State<Adventure> {
           children: [
             controls,
             FilledButton(
-              onPressed: () {
-                if (next.kind == StopKind.lesson) {
-                  widget.onLesson();
-                } else {
-                  select(next, snap: true);
-                }
-              },
+              onPressed: next.kind == StopKind.lesson && widget.onLesson == null
+                  ? null
+                  : () {
+                      if (next.kind == StopKind.lesson) {
+                        widget.onLesson?.call();
+                      } else {
+                        select(next, snap: true);
+                      }
+                    },
               child: Text(
                 next.kind == StopKind.guardian ? s.seeGuardian : s.resume,
               ),

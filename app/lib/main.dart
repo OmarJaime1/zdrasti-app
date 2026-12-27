@@ -2,15 +2,33 @@ import 'package:flutter/material.dart';
 import 'l10n/app_localizations.dart';
 import 'preferences.dart';
 import 'shell.dart';
+import 'network.dart' show NetworkSource;
+import 'network.dart'
+    if (dart.library.js_interop) 'browser_network.dart'
+    show platformNetwork;
+import 'preparation.dart' if (dart.library.js_interop) 'preparation_web.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(Zdrasti(preferences: await Preferences.load(DeviceStore())));
+  runApp(
+    Zdrasti(
+      preferences: await Preferences.load(DeviceStore()),
+      network: platformNetwork(),
+      readiness: preparation(),
+    ),
+  );
 }
 
 class Zdrasti extends StatelessWidget {
-  const Zdrasti({super.key, required this.preferences});
+  const Zdrasti({
+    super.key,
+    required this.preferences,
+    this.network,
+    this.readiness,
+  });
+  final NetworkSource? network;
+  final Future<bool?>? readiness;
   final Preferences preferences;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -33,7 +51,7 @@ class Zdrasti extends StatelessWidget {
           data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
           child: child!,
         ),
-        home: Shell(preferences: p),
+        home: Shell(preferences: p, network: network, readiness: readiness),
       );
     },
   );

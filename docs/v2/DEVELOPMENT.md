@@ -121,3 +121,38 @@ Formatting checked 17 handwritten files with zero changes. Analysis found no iss
 4. Reload and verify location and completions. Active answers and camera transforms are transient. Blocked storage may prevent restoration and concurrent tabs can overwrite each other.
 
 Inspected the release build in Windows Chrome on desktop and in a 360 × 700 viewport, including Spanish and English, light and dark appearance, pan, zoom, selection, list, reduced motion and same-origin reload. Native builds remain unverified (Android SDK unavailable, iOS requires macOS). Physical devices, full screen-reader testing, performance profiling and cold-start offline web support remain unverified.
+
+## OFF-001 — prepared offline release
+
+Use the existing Flutter 3.44.9 / Dart 3.12.2 installation. From app/ in PowerShell with Node 24 on PATH, run the following. The earlier simulated switch is retired. The reaction playground remains.
+
+```powershell
+$env:Path = "$HOME\flutter-3.44.9\bin;$env:Path"
+flutter pub get
+flutter gen-l10n
+dart format --output=none --set-exit-if-changed (Get-ChildItem lib -Recurse -Filter *.dart | Where-Object DirectoryName -NotMatch 'l10n').FullName test
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+flutter build web --no-pub
+node tool/package.mjs
+node --check build/web/offline.js
+node --check build/web/offline-worker.js
+node tool/serve.mjs
+```
+
+**Packaging is required after every web build.** Serve build/web at the root of a dedicated HTTPS origin or the fixed loopback URL http://127.0.0.1:8732/ above. This keeps the worker away from the earlier 8731 development server. Different origins have separate storage. Use the same profile and exact URL throughout. Debug and unpackaged builds do not prepare offline startup. The Node tools use built-ins only.
+
+1. With networking enabled, open the URL in Chrome. Wait for the Adventure readiness message. Inspect Application → Service Workers and Cache Storage. Only the listed local assets belong in the scoped cache. Keep bypass for network off. Check Network for unexpected external requests.
+2. Select Offline in DevTools Network, disable the HTTP cache and stop the server. Reload normally. To test a fresh tab, close the app tab, open a blank tab in the same profile, enable Offline there before navigating and reopen the same URL. Chrome can reset emulation per target.
+3. Check sleep on the map, open A1 and Sofia, customize the outfit under the temporary cap, and finish the metro sample. Change interface language and reload. Check the selection, completed metro, available tram and saved outfit. Restart the server and restore networking. Verify the cap disappears and the saved hat returns. Repeat disconnect/reconnect during an open answer.
+4. For a failed install, serve a test copy with one listed resource unavailable. For a failed update, first prepare a valid build, then serve a changed worker version with a listed file missing and request Update in Application. Verify the previous version still opens offline. Restore the complete release. Close all controlled tabs to allow a successful replacement to activate. No automatic reload is requested.
+
+Private browsing, storage restrictions, clearing site data or eviction may prevent launch or erase local progress. A first-ever offline visit cannot boot. If the browser loses shell data, reconnect and reprepare in a dedicated profile. Preferences are independent of the worker cache. Concurrent edits in multiple tabs can overwrite each other. Current answers survive in-session navigation only. No account, sync, live teacher, downloaded course or mastery record was added.
+
+### OFF-001 results and review scope
+
+- Passed dependency resolution, localization, formatting (23 files, zero changes), analysis (no issues), 35 tests, release build including the Wasm dry run, 28-file packaging and JS syntax checks. Widget coverage includes narrow and wide layouts at 200% text, motion, stale checks, invalid content, failed writes, companion transitions, progress and previous regressions.
+- Windows headless Chrome 159.0.8154.113, isolated temporary profile, DevTools Protocol Network.emulateNetworkConditions offline, HTTP cache disabled, loopback server stopped. Normal reload and closing the app tab then opening a new offline target before navigation both worked. The new tab reported navigator.onLine false, 15 service-worker responses and zero server hits. This tests browser network loss and tab restart, not a physical radio switch or OS restart.
+- Visually inspected the country → A1 → Sofia route and sleeping companion, selected cocoa fur and Forest hat while offline, finished the metro sample and changed UI to Spanish. A second offline reopen restored Spanish, Sofia metro selection, metro completion, unlocked tram and head.hat. The cap stayed visible during celebration. Reconnecting during replay preserved the selected answer and restored the hat. Disconnect and reconnect also worked on the wardrobe. Verified a 360 × 700 view in addition to desktop. Final inspected app traffic showed zero external requests or extra fallback font requests.
+- Withholding roboto_license.txt produced a localized unconfirmed state. Serving a different worker version with that file unavailable left the previous worker activated. After stopping the server and opening another offline target, the same saved Sofia map loaded. No successful migration across different real releases was tested.
+- Review network.dart, browser_network.dart, preparation*.dart, demo_pack.dart, main/shell, adventure/lesson, preferences, Kuker UI/controller, theme and EN/ES ARBs. Release files live in web/flutter_bootstrap.js and tool/. Pubspec and lockfile, app CI, offline_test.dart and kuker_test.dart cover integration. See DECISIONS for tradeoffs. Android tooling/device unavailable and iOS requires macOS. No native airplane-mode, other browser, full assistive technology or performance certification. Review these limits before wider use.

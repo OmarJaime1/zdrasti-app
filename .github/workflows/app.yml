@@ -26,7 +26,8 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
       - run: flutter gen-l10n
-      - run: dart format --output=none --set-exit-if-changed lib/*.dart test
+      - run: dart format --output=none --set-exit-if-changed $(find lib -name '*.dart' ! -path 'lib/l10n/*') test
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web
+      - run: node tool/package.mjs && node --check build/web/offline-worker.js && node --check build/web/offline.js

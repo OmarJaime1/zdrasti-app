@@ -3,6 +3,7 @@ import 'l10n/app_localizations.dart';
 import 'theme.dart';
 import 'map_graph.dart';
 import 'kuker.dart';
+import 'network.dart';
 import 'kuker_state.dart';
 
 // Unreviewed preview content. Only the answer ID and step live in memory.
@@ -27,10 +28,10 @@ class Lesson extends StatefulWidget {
     required this.session,
     required this.instruction,
     required this.outfit,
-    required this.offline,
+    required this.network,
   });
   final Outfit outfit;
-  final bool offline;
+  final NetworkMonitor? network;
   final LessonSession session;
   final String instruction;
   @override
@@ -43,11 +44,20 @@ class _LessonState extends State<Lesson> {
   @override
   void initState() {
     super.initState();
-    companion = KukerController()..simulate(widget.offline);
+    companion = KukerController();
+    widget.network?.addListener(_changed);
+    _sync();
+  }
+
+  void _sync() =>
+      companion.setOffline(widget.network?.value == LinkState.offline);
+  void _changed() {
+    setState(_sync);
   }
 
   @override
   void dispose() {
+    widget.network?.removeListener(_changed);
     companion.dispose();
     super.dispose();
   }
@@ -83,7 +93,13 @@ class _LessonState extends State<Lesson> {
     }
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        title: NetworkLabel(widget.network?.value ?? LinkState.unknown),
+        titleTextStyle: text.bodyMedium,
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(14) > 20
+            ? 100
+            : 56,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: Space.inset,
