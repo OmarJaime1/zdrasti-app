@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'adventure.dart';
+import 'map_graph.dart';
 import 'kuker.dart';
 import 'kuker_state.dart';
 import 'destinations.dart';
@@ -17,7 +18,6 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int selected = 0;
-  int level = 2;
   final session = LessonSession();
   final companion = KukerController();
   final scroll = ScrollController();
@@ -28,21 +28,26 @@ class _ShellState extends State<Shell> {
     super.dispose();
   }
 
-  void change(int page, {int? depth}) {
+  void change(int page) {
     if (selected == 3 && page != 3) {
       companion.react(Pose.idle);
     }
     if (scroll.hasClients) scroll.jumpTo(0);
     setState(() {
       selected = page;
-      if (depth != null) level = depth;
     });
   }
 
-  void openLesson() {
+  void navigate(Region region) {
+    final p = widget.preferences;
+    p.update(() => p.progress = p.progress.go(region));
+    if (scroll.hasClients) scroll.jumpTo(0);
+  }
+
+  Future<void> openLesson() async {
     final reduce = MediaQuery.disableAnimationsOf(context);
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
+    final result = await Navigator.of(context).push<String>(
+      PageRouteBuilder<String>(
         transitionDuration: reduce
             ? Duration.zero
             : const Duration(milliseconds: 200),
@@ -59,6 +64,15 @@ class _ShellState extends State<Shell> {
             FadeTransition(opacity: animation, child: child),
       ),
     );
+    if (mounted && result == Directions.id) {
+      final p = widget.preferences;
+      p.update(
+        () => p.progress = p.progress
+            .complete(metroId)
+            .select(atlas.nodes[metroId]!),
+      );
+      if (scroll.hasClients) scroll.jumpTo(0);
+    }
   }
 
   @override
@@ -79,10 +93,10 @@ class _ShellState extends State<Shell> {
     ];
     final page = switch (selected) {
       0 => Adventure(
-        level: level,
-        onLevel: (depth) => change(0, depth: depth),
+        preferences: p,
+        navigate: navigate,
+        offline: companion.offline,
         onLesson: openLesson,
-        winter: p.winter,
       ),
       1 => const Study(),
       2 => Teacher(onStudy: () => change(1)),
@@ -90,9 +104,16 @@ class _ShellState extends State<Shell> {
       _ => Profile(p: p),
     };
     return PopScope(
-      canPop: selected == 0 && level == 0,
+      canPop: selected == 0 && p.progress.region == Region.country,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) change(0, depth: selected == 0 ? level - 1 : level);
+        if (didPop) return;
+        if (selected != 0) {
+          change(0);
+        } else if (p.progress.region != Region.country) {
+          navigate(
+            p.progress.region == Region.chapter ? Region.world : Region.country,
+          );
+        }
       },
       child: Scaffold(
         appBar: AppBar(

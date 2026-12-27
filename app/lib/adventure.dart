@@ -1,149 +1,233 @@
 import 'package:flutter/material.dart';
-import 'destinations.dart';
 import 'l10n/app_localizations.dart';
-import 'scene.dart';
+import 'map_graph.dart';
+import 'map_view.dart';
+import 'preferences.dart';
 import 'theme.dart';
 
-class Adventure extends StatelessWidget {
+class Adventure extends StatefulWidget {
   const Adventure({
     super.key,
-    required this.level,
-    required this.onLevel,
+    required this.preferences,
+    required this.navigate,
     required this.onLesson,
-    required this.winter,
+    required this.offline,
   });
-  final int level;
-  final ValueChanged<int> onLevel;
+  final Preferences preferences;
+  final ValueChanged<Region> navigate;
   final VoidCallback onLesson;
-  final bool winter;
+  final bool offline;
+  @override
+  State<Adventure> createState() => _AdventureState();
+}
+
+class _AdventureState extends State<Adventure> {
+  bool list = false;
+  int jump = 0;
+  final detailKey = GlobalKey();
+  Preferences get p => widget.preferences;
+
+  void select(Stop node, {bool snap = false}) {
+    if (snap) jump++;
+    p.update(() => p.progress = p.progress.select(node));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final details = detailKey.currentContext;
+      if (details != null) {
+        Scrollable.ensureVisible(
+          details,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+      }
+    });
+  }
+
+  Future<void> reset() async {
+    final s = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: Text(s.resetMap),
+        content: Text(s.resetNote),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(s.confirmReset),
+          ),
+        ],
+      ),
+    );
+    if (mounted && confirmed == true) {
+      list = false;
+      jump++;
+      p.update(() => p.progress = const MapProgress());
+      Scrollable.ensureVisible(context, alignment: 0);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
     final t = Theme.of(context);
-    final names = [s.country, s.world, s.city];
-    final preview = Card(
+    final progress = p.progress;
+    final region = progress.region;
+    final node = progress.current;
+    final names = {
+      Region.country: s.country,
+      Region.world: s.world,
+      Region.chapter: s.city,
+    };
+    final status = progress.status(node);
+    final description = switch (node.copy) {
+      CopyKey.a1 => s.gateway,
+      CopyKey.sofia => s.chapter,
+      CopyKey.metro => s.estimate,
+      CopyKey.tram => status == Availability.locked ? s.tramLocked : s.tramNote,
+      CopyKey.guardian =>
+        status == Availability.locked ? s.guardianLocked : s.guardianNote,
+      CopyKey.dog => s.dogNote,
+      _ => s.upcoming,
+    };
+    final action = switch (node.kind) {
+      StopKind.gateway => s.openWorld,
+      StopKind.city => s.openCity,
+      StopKind.lesson =>
+        status == Availability.completed ? s.replaySample : s.startSample,
+      StopKind.checkpoint =>
+        status == Availability.available ? s.testComplete : null,
+      _ => null,
+    };
+    void activate() {
+      if (!p.progress.eligible(node)) return;
+      if (node.destination != null) {
+        widget.navigate(node.destination!);
+      } else if (node.kind == StopKind.lesson) {
+        widget.onLesson();
+      } else if (node.kind == StopKind.checkpoint) {
+        p.update(() => p.progress = p.progress.complete(node.id));
+      }
+    }
+
+    final details = Card(
+      key: detailKey,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: Space.inset,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              s.sample,
-              style: t.textTheme.labelLarge?.copyWith(
-                color: t.colorScheme.secondary,
-              ),
+            Row(
+              children: [
+                Icon(status.icon, color: t.colorScheme.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(status.label(s), style: t.textTheme.labelLarge),
+                ),
+              ],
             ),
             Space.gap,
-            Text(s.directions, style: t.textTheme.titleLarge),
+            Semantics(
+              liveRegion: true,
+              header: true,
+              child: Text(node.title(s), style: t.textTheme.titleLarge),
+            ),
             const SizedBox(height: 8),
-            Text(s.estimate),
-            Space.gap,
-            FilledButton(
-              onPressed: onLesson,
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                children: [Text(s.resume), const Icon(Icons.arrow_forward)],
-              ),
-            ),
+            Text(description),
+            if (progress.eligible(node) && action != null) ...[
+              Space.gap,
+              FilledButton(onPressed: activate, child: Text(action)),
+            ],
           ],
         ),
       ),
     );
-    final scene = Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AspectRatio(
-            aspectRatio: 2.6,
-            child: CustomPaint(
-              painter: SofiaScene(
-                winter: winter,
-                dark: t.brightness == Brightness.dark,
-              ),
+    final next = progress.next;
+    final controls = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (region != Region.country)
+          BackButton(
+            onPressed: () => widget.navigate(
+              region == Region.chapter ? Region.world : Region.country,
             ),
           ),
-          Padding(
-            padding: Space.inset,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(names[level], style: t.textTheme.titleLarge),
-                Text(s.art),
-              ],
+        for (final r in Region.values.where(
+          (r) => r.index <= region.index,
+        )) ...[
+          if (r != Region.country) const Icon(Icons.chevron_right, size: 18),
+          if (r == region)
+            Text(names[r]!, style: t.textTheme.titleMedium)
+          else
+            TextButton(
+              onPressed: () => widget.navigate(r),
+              child: Text(names[r]!),
             ),
-          ),
         ],
-      ),
+      ],
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (level > 0) BackButton(onPressed: () => onLevel(level - 1)),
-            for (int i = 0; i <= level; i++) ...[
-              if (i > 0) const Icon(Icons.chevron_right, size: 18),
-              if (i == level)
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Text(names[i], style: t.textTheme.titleMedium),
-                )
-              else
-                TextButton(onPressed: () => onLevel(i), child: Text(names[i])),
-            ],
+            controls,
+            FilledButton(
+              onPressed: () {
+                if (next.kind == StopKind.lesson) {
+                  widget.onLesson();
+                } else {
+                  select(next, snap: true);
+                }
+              },
+              child: Text(
+                next.kind == StopKind.guardian ? s.seeGuardian : s.resume,
+              ),
+            ),
           ],
         ),
         Space.gap,
-        if (level < 2) ...[
-          Card(
-            child: ListTile(
-              contentPadding: Space.inset,
-              title: Text(names[level + 1]),
-              subtitle: Text(level == 0 ? s.gateway : s.chapter),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => onLevel(level + 1),
-            ),
-          ),
-          Space.gap,
-        ],
         LayoutBuilder(
-          builder: (context, box) => box.maxWidth >= 740
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 3, child: scene),
-                    const SizedBox(width: 20),
-                    Expanded(flex: 2, child: preview),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [scene, Space.gap, preview],
-                ),
+          builder: (context, box) {
+            final wide = box.maxWidth >= 780;
+            final viewport = MapView(
+              key: ValueKey((region, jump)),
+              progress: progress,
+              outfit: p.outfit,
+              offline: widget.offline,
+              winter: p.winter,
+              list: list,
+              toggle: () => setState(() => list = !list),
+              select: select,
+            );
+            if (wide) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 2, child: viewport),
+                  const SizedBox(width: 16),
+                  Expanded(child: details),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [viewport, Space.gap, details],
+            );
+          },
         ),
-        if (level == 2) ...[
-          const SizedBox(height: 24),
-          Text(s.lessons, style: t.textTheme.titleLarge),
-          Planned(Icons.waving_hand_outlined, s.greetings),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.subway_outlined,
-                color: t.colorScheme.primary,
-              ),
-              title: Text(s.directions),
-              subtitle: Text(s.prototype),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: onLesson,
-            ),
-          ),
-          Planned(Icons.tram_outlined, s.transport),
-        ],
+        Space.gap,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(onPressed: reset, child: Text(s.resetMap)),
+        ),
       ],
     );
   }

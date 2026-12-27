@@ -173,7 +173,11 @@ void main() {
     await hit(t, find.text('Simulate offline mode'));
     await t.pumpWidget(const SizedBox());
     await p.saved;
-    expect(store.raw, raw);
+    final before = jsonDecode(raw) as Map;
+    final after = jsonDecode(store.raw!) as Map;
+    expect(after.remove('map')['done'], ['sofia.metro']);
+    before.remove('map');
+    expect(after, before);
     final copy = await Preferences.load(store);
     await t.pumpWidget(Zdrasti(preferences: copy));
     await t.pumpAndSettle();
