@@ -59,14 +59,6 @@ class Companion extends StatelessWidget {
                 style: t.textTheme.titleMedium,
               ),
             ),
-            if (!compact || controller.offline)
-              Text(
-                controller.offline ? s.mockOffline : s.mockOnline,
-                textAlign: TextAlign.center,
-                style: t.textTheme.bodyMedium?.copyWith(
-                  color: t.colorScheme.primary,
-                ),
-              ),
           ],
         );
         if (compact) {
@@ -117,21 +109,7 @@ class Kuker extends StatelessWidget {
     final preview = Card(
       child: Padding(
         padding: Space.inset,
-        child: Column(
-          children: [
-            Companion(controller: controller, outfit: outfit),
-            const Divider(),
-            ListenableBuilder(
-              listenable: controller,
-              builder: (_, child) => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(s.simulateOffline),
-                value: controller.offline,
-                onChanged: controller.simulate,
-              ),
-            ),
-          ],
-        ),
+        child: Companion(controller: controller, outfit: outfit),
       ),
     );
     final actions = Column(

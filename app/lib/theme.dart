@@ -34,7 +34,7 @@ ThemeData theme(Brightness brightness) {
             ? const Color(0xff574c40)
             : const Color(0xffe6d9c3),
       );
-  final base = ThemeData(colorScheme: colors);
+  final base = ThemeData(colorScheme: colors, fontFamily: 'Roboto');
   return base.copyWith(
     scaffoldBackgroundColor: surface,
     appBarTheme: AppBarTheme(
@@ -42,13 +42,13 @@ ThemeData theme(Brightness brightness) {
       scrolledUnderElevation: 0,
     ),
     textTheme: base.textTheme.copyWith(
-      headlineMedium: TextStyle(
+      headlineMedium: base.textTheme.headlineMedium!.copyWith(
         color: ink,
         fontSize: 32,
         fontWeight: FontWeight.w800,
         letterSpacing: -.8,
       ),
-      titleLarge: TextStyle(
+      titleLarge: base.textTheme.titleLarge!.copyWith(
         color: ink,
         fontSize: 22,
         fontWeight: FontWeight.bold,

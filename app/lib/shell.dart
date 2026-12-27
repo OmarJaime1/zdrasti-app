@@ -8,9 +8,20 @@ import 'l10n/app_localizations.dart';
 import 'lesson.dart';
 import 'preferences.dart';
 import 'theme.dart';
+import 'demo_pack.dart';
+import 'network.dart';
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.preferences});
+  const Shell({
+    super.key,
+    required this.preferences,
+    this.network,
+    this.readiness,
+    this.pack = DemoPack.manifest,
+  });
+  final NetworkSource? network;
+  final Future<bool?>? readiness;
+  final Object? pack;
   final Preferences preferences;
   @override
   State<Shell> createState() => _ShellState();
@@ -21,8 +32,23 @@ class _ShellState extends State<Shell> {
   final session = LessonSession();
   final companion = KukerController();
   final scroll = ScrollController();
+  late final NetworkMonitor? monitor;
+  LinkState get link => monitor?.value ?? LinkState.unknown;
+  @override
+  void initState() {
+    super.initState();
+    monitor = widget.network == null ? null : NetworkMonitor(widget.network!);
+    monitor?.addListener(_changed);
+  }
+
+  void _changed() {
+    companion.setOffline(link == LinkState.offline);
+    setState(() {});
+  }
+
   @override
   void dispose() {
+    monitor?.dispose();
     companion.dispose();
     scroll.dispose();
     super.dispose();
@@ -57,7 +83,7 @@ class _ShellState extends State<Shell> {
         pageBuilder: (_, animation, secondary) => Lesson(
           session: session,
           outfit: widget.preferences.outfit,
-          offline: companion.offline,
+          network: monitor,
           instruction: widget.preferences.instruction,
         ),
         transitionsBuilder: (_, animation, secondary, child) =>
@@ -96,7 +122,9 @@ class _ShellState extends State<Shell> {
         preferences: p,
         navigate: navigate,
         offline: companion.offline,
-        onLesson: openLesson,
+        onLesson: DemoPack.supports(widget.pack, p.instruction)
+            ? openLesson
+            : null,
       ),
       1 => const Study(),
       2 => Teacher(onStudy: () => change(1)),
@@ -208,6 +236,28 @@ class _ShellState extends State<Shell> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            NetworkLabel(link),
+                            if (widget.readiness != null && selected == 0)
+                              FutureBuilder<bool?>(
+                                future: widget.readiness,
+                                builder: (_, snapshot) {
+                                  if (snapshot.connectionState !=
+                                      ConnectionState.done) {
+                                    return Text(s.preparing);
+                                  }
+                                  if (snapshot.data == null) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return Semantics(
+                                    liveRegion: true,
+                                    child: Text(
+                                      snapshot.data!
+                                          ? s.prepared
+                                          : s.prepareFailed,
+                                    ),
+                                  );
+                                },
+                              ),
                             if (p.storageError) Text(s.storageError),
                             Semantics(
                               header: true,
