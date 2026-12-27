@@ -1,0 +1,27 @@
+# A1 Sofia — draft curriculum framework
+
+Status: provisional learning design for engineering and subsequent native-speaker/pedagogical review. No human review or accreditation claimed. This is a small introductory chapter, not complete A1 coverage. English and Spanish are independent instructional languages; Bulgarian is the target. Practical communication for adults and newcomers to Bulgaria comes first.
+
+## Reference framework
+Council of Europe, CEFR global scale: https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-%20cefr-3.3-common-reference-levels-global-scale
+Descriptor search: https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors-search
+2020 Companion Volume: https://rm.coe.int/16809ea0d4
+Use the A1 scales for basic interaction, personal information, familiar signs, short simple instructions, requesting things, numbers/prices and food/drink. These are paraphrased design anchors, not certified mappings. Complex travel arrangements and independent navigation can be A2 or higher; teach only very basic supported phrases here. Verify exact descriptor references and alignment during review.
+
+## Proposed Sofia chapter
+| Stable draft objective ID | Scenario | Learner can-do goal | Language focus / draft examples |
+|---|---|---|---|
+| a1.sofia.greet | Meet a neighbor | Greet and say name; choose polite greeting | Здравейте; Здрасти; Казвам се…; Благодаря |
+| a1.sofia.where | Ask for a place | Ask where a familiar place is, politely | Извинете, къде е метрото?; Къде е…? |
+| a1.sofia.directions | Follow a short reply | Recognize a small set of simple direction words with visual support | наляво; надясно; направо; тук |
+| a1.sofia.transport | At the metro/tram | Recognize familiar signs; ask about a ticket or stop using rehearsed phrases | метро; спирка; билет; Един билет, моля. |
+| a1.sofia.food | At a bakery | Request one familiar item and recognize a simple price question | Една баница, моля.; Колко струва?; вода |
+| a1.sofia.guardian | Short everyday scenario | Combine greetings, a location request and simple food/transport requests | New but equivalent prompts; no memorized exact sequence required |
+
+Objective IDs are not lesson or exercise IDs. Lesson count and order remain provisional. Cyrillic support begins in each lesson with short letter/word recognition and optional transliteration as a scaffold, not a substitute for Bulgarian script. Keep formal/informal register explicit. Provide context, model, guided recognition, recall, then transfer to a new example. Sessions target 5–15 minutes without timers; engineering fixtures may be much shorter. Keep optional practice and retries free, no punitive lives or artificial streak requirements. Listening/speaking need reviewed audio and appropriate assessment later; text-only interactions cannot establish spoken proficiency.
+
+## Content contract and review
+Each pack/lesson/exercise has stable IDs and version, objective reference, target Bulgarian, instruction-localized EN/ES prompts/options/feedback, explicit accepted answers, register/context where relevant, prerequisites and review metadata. Store target text separately from UI strings and from translations. Review gates: draft -> language reviewed (native Bulgarian + competent EN/ES reviewers) -> pedagogy reviewed -> publishable after both checks and validation. Track review scope, reviewer identity/role, date and content revision only when actual review occurred. Any substantive revision invalidates affected approvals. Never fabricate reviewer metadata. No copyrighted textbook copying; provenance for future audio/images. Test alternatives, feedback, script accuracy, diacritics, ambiguity and realistic context. A guardian is a chapter check, not an official certificate or proof of CEFR level. Full A1 requires wider competencies and receptive/productive assessment.
+
+## LRN-001 boundary
+Implement the engine with one short, clearly marked draft technical lesson based on the existing metro sample, exercising the supported types. The five-lesson curriculum above remains a proposal for GAME-001 and later content review. Do not silently convert legacy demo progress into course mastery, or publish draft content as reviewed.
