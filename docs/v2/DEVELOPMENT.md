@@ -93,7 +93,7 @@ Flutter 3.44.9 and Dart 3.12.2, from `app/`. No dependency changes.
 - `flutter test --reporter expanded` passed 20 tests. Coverage includes repeated triggers and disposal, legacy and corrupt outfits, rapid saves, simulated offline study and reconstruction, keyboard activation, descriptive semantics, static poses with no scheduled frames, system motion overrides, and layouts at 320 × 568 and 1280 × 800 with 200% text.
 - `flutter build web` passed in 59.4 seconds including the Wasm dry run. Chrome desktop inspection on 127.0.0.1:8731 covered both palettes, cream/red and cocoa/teal outfits, the forest hat after reload, simulation, celebration with cap, reconnect, reduced-motion thinking and compact lesson celebration. Small screens were checked with widget tests. No physical device, performance benchmark, full screen-reader audit or native builds. Android SDK unavailable and iOS requires macOS and Xcode.
 
-## MAP-001 — pending owner review
+## MAP-001 — merged prototype
 
 The temporary route demonstrates navigation and unlocks only. It has no approved curriculum sequence, assessment, XP or learner record. Review the schematic artwork and interaction before adopting the design.
 
