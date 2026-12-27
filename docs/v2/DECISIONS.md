@@ -13,6 +13,7 @@ Recorded 2026-12-23 from the founder's design preference selection.
 | D-008 | XP, achievements and cosmetic unlocks | Confirmed |
 | D-009 | Music and sound effects individually adjustable | Confirmed |
 | D-010 | Seasonal themes as well as light and dark | Confirmed |
+| D-011 | Kuker sleeping mode visibly indicates offline status; offline study remains available | Confirmed (2026-12-27) |
 
 Interpretation/proposals (not additional confirmed owner decisions): no separate soft currency in initial scope; direct optional cosmetic purchases remain part of the product vision. Learning audio is a separate control from effects/music. Navigation labels, responsive breakpoint, exact colors, font, art, theme schedule, XP thresholds and prices remain subject to testing. Seasonal styling should be an optional overlay, independent of accessibility/brightness choices. Do not equate paid subscription with access to core courses.
 
