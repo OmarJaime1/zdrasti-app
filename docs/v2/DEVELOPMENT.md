@@ -157,7 +157,7 @@ Private browsing, storage restrictions, clearing site data or eviction may preve
 - Withholding roboto_license.txt produced a localized unconfirmed state. Serving a different worker version with that file unavailable left the previous worker activated. After stopping the server and opening another offline target, the same saved Sofia map loaded. No successful migration across different real releases was tested.
 - Review network.dart, browser_network.dart, preparation*.dart, demo_pack.dart, main/shell, adventure/lesson, preferences, Kuker UI/controller, theme and EN/ES ARBs. Release files live in web/flutter_bootstrap.js and tool/. Pubspec and lockfile, app CI, offline_test.dart and kuker_test.dart cover integration. See DECISIONS for tradeoffs. Android tooling/device unavailable and iOS requires macOS. No native airplane-mode, other browser, full assistive technology or performance certification. Review these limits before wider use.
 
-## LRN-001 — pending owner review
+## LRN-001 — merged engineering prototype
 
 The four-step draft replaces the earlier one-question preview. The previous in-memory-only limitation no longer applies to this lesson. See DECISIONS for the schema and evaluation rules. This engineering fixture still needs native Bulgarian, English/Spanish and pedagogical review before publication or assessed use.
 
