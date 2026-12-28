@@ -190,7 +190,7 @@ Windows Chrome 159.0.8154.113 in an isolated headless profile used DevTools Prot
 
 Changes cover learning.dart and demo_pack.dart for domain rules and content, lesson.dart and both ARBs for interaction, adventure.dart, shell.dart and preferences.dart for resume and completion, plus learning_test.dart, lesson_steps.dart and the existing shell, map and Kuker suites. Coverage includes 320 × 568 and 1280 × 800 at 200% text, keyboard operation, dark theme, reduced motion, real adapter integration through Chrome and fake network changes in tests. No physical native device or airplane-mode tests, other browsers, OS restart, full screen-reader audit or linguistic validation. Existing site storage, origin and eviction limits still apply.
 
-## GAME-001 — first playable Sofia draft, pending owner review
+## GAME-001 — merged first playable Sofia draft
 
 Scope covers five linked four-item lessons, two optional discoveries, a five-item guided guardian, progress, replay, migration and the completion card. Refer to A1_SOFIA_CURRICULUM.md for the revision inventory and DECISIONS.md for storage and validation. All educational material is an internal draft awaiting language and teaching review.
 
