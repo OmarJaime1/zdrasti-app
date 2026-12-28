@@ -23,3 +23,6 @@ One data-driven Sofia chapter renders at mobile and desktop sizes; select and re
 
 ## MAP-001 implementation boundary
 See [MAP-001](tasks/MAP-001.md). The first spike uses a schematic country/A1 hierarchy and one detailed Sofia prototype, the existing directions sample plus a clearly labeled test checkpoint, and a guardian preview that cannot award assessment completion. This demonstrates graph rules and local demo progress only. Final lesson sequence, artwork, offline launch and real mastery remain deferred; no final curriculum decision is implied.
+
+## GAME-001 boundary
+Replace the demo sequence with five draft lesson locations (neighborhood, metro, park, tram and bakery), then a chapter guardian guided practice challenge. Keep the optional dog, map/list parity and no next-world unlock. See [GAME-001](tasks/GAME-001.md). Old technical completion is not new course mastery. Art, final assessment and human content review remain pending.

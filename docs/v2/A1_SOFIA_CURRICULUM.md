@@ -25,3 +25,6 @@ Each pack/lesson/exercise has stable IDs and version, objective reference, targe
 
 ## LRN-001 boundary
 Implement the engine with one short, clearly marked draft technical lesson based on the existing metro sample, exercising the supported types. The five-lesson curriculum above remains a proposal for GAME-001 and later content review. Do not silently convert legacy demo progress into course mastery, or publish draft content as reviewed.
+
+## GAME-001 boundary
+Implement the five proposed objectives in one internal playable chapter, using original short draft content and a guided guardian practice scenario. Keep draft labels and a revision-specific review inventory. No human review is implied by implementing or merging the software; publication and assessed progression require actual language and pedagogy approval. See [GAME-001](tasks/GAME-001.md).
