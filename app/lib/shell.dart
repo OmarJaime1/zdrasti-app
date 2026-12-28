@@ -7,6 +7,7 @@ import 'destinations.dart';
 import 'l10n/app_localizations.dart';
 import 'lesson.dart';
 import 'learning.dart';
+import 'sofia.dart';
 import 'preferences.dart';
 import 'theme.dart';
 import 'demo_pack.dart';
@@ -71,11 +72,41 @@ class _ShellState extends State<Shell> {
     if (scroll.hasClients) scroll.jumpTo(0);
   }
 
-  Future<void> openLesson() async {
+  Future<void> openLesson(Stop node) async {
     final reduce = MediaQuery.disableAnimationsOf(context);
     final p = widget.preferences;
     if (!DemoPack.supports(widget.pack, p.instruction)) return;
-    if (p.attempt == null) p.update(() => p.attempt = Attempt(DemoPack.lesson));
+    if (!node.completable ||
+        !p.progress.eligible(node) ||
+        !identical(atlas.nodes[node.id], node)) {
+      return;
+    }
+    final target = byContent[node.content]!;
+    if (p.attempt != null && p.attempt!.lesson != target) {
+      final s = AppLocalizations.of(context)!;
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          scrollable: true,
+          title: Text(s.switchTitle),
+          content: Text(s.switchNote),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(s.discard),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || replace != true) return;
+    }
+    if (p.attempt?.lesson != target) {
+      p.update(() => p.attempt = Attempt(target));
+    }
     final session = p.attempt!;
     final result = await Navigator.of(context).push<Completion>(
       PageRouteBuilder<Completion>(
@@ -100,11 +131,11 @@ class _ShellState extends State<Shell> {
         result != null &&
         identical(p.attempt, session) &&
         session.recap &&
-        result.id == directionsContent &&
+        identical(result.lesson, target) &&
         result.revision == session.lesson.revision) {
       p.update(() {
         p.attempt = null;
-        p.progress = p.progress.complete(metroId).select(atlas.nodes[metroId]!);
+        p.progress = p.progress.complete(result).select(node);
       });
       if (scroll.hasClients) scroll.jumpTo(0);
     }

@@ -200,6 +200,47 @@ class MapTerrain extends CustomPainter {
       ]) {
         tree(o.dx, o.dy);
       }
+      // Courtyard, garden path and the puppy's bench.
+      house(15, 143);
+      house(58, 161);
+      canvas.drawOval(
+        const Rect.fromLTWH(146, 139, 166, 81),
+        paint..color = winter ? Colors.white : const Color(0xff90b96d),
+      );
+      line(
+        Path()
+          ..moveTo(167, 193)
+          ..quadraticBezierTo(190, 164, 258, 186),
+        cream,
+        7,
+      );
+      tree(163, 175);
+      tree(273, 147);
+      tree(295, 161);
+      rect(193, 149, 3, 18, ink);
+      rect(221, 149, 3, 18, ink);
+      rect(189, 148, 39, 6, roof);
+      rect(189, 157, 39, 4, ink);
+      for (final x in [151.0, 170.0, 237.0, 296.0]) {
+        dot(x, 183, 3, cream);
+        dot(x + 4, 186, 2, roof);
+      }
+      // Guardian gate with twin towers and a golden bell.
+      for (final x in [451.0, 557.0]) {
+        rect(x, 82, 24, 51, cream);
+        rect(x + 7, 96, 10, 19, pine);
+        shape(
+          Path()
+            ..moveTo(x - 4, 82)
+            ..relativeLineTo(16, -24)
+            ..relativeLineTo(16, 24)
+            ..close(),
+          roof,
+        );
+      }
+      rect(475, 77, 82, 7, ink);
+      dot(516, 80, 10, const Color(0xffffb433));
+      rect(503, 85, 26, 4, ink);
       // Metro entrance, rails and saffron tram.
       rect(23, 210, 48, 42, ink);
       rect(29, 215, 36, 37, const Color(0xff548998));

@@ -32,18 +32,28 @@ extension StopText on Stop {
     CopyKey.sofia => s.city,
     CopyKey.plovdiv => s.plovdiv,
     CopyKey.varna => s.varna,
+    CopyKey.hello => s.greetings,
+    CopyKey.food => s.bakeryVisit,
+    CopyKey.park => s.parkVisit,
+    CopyKey.culture => s.culture,
     CopyKey.metro => s.directions,
-    CopyKey.tram => s.tramStop,
+    CopyKey.tram => s.transport,
     CopyKey.guardian => s.guardian,
     CopyKey.dog => s.dog,
   };
   IconData get icon => switch (kind) {
     StopKind.gateway => Icons.explore_outlined,
     StopKind.city => Icons.location_city,
-    StopKind.lesson => Icons.subway,
-    StopKind.checkpoint => Icons.tram,
+    StopKind.lesson => switch (copy) {
+      CopyKey.hello => Icons.waving_hand,
+      CopyKey.park => Icons.park,
+      CopyKey.food => Icons.bakery_dining,
+      CopyKey.tram => Icons.tram,
+      _ => Icons.subway,
+    },
     StopKind.guardian => Icons.shield_outlined,
-    StopKind.discovery => Icons.pets,
+    StopKind.discovery =>
+      copy == CopyKey.culture ? Icons.menu_book : Icons.pets,
   };
 }
 

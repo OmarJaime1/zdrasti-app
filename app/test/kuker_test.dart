@@ -1,3 +1,4 @@
+import 'chapter_support.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'package:zdrasti_preview/network.dart';
@@ -139,7 +140,9 @@ void main() {
     t,
   ) async {
     final store = Memory();
-    final p = Preferences(store)..motion = Motion.on;
+    final p = Preferences(store)
+      ..progress = through(1)
+      ..motion = Motion.on;
     final network = FakeNetwork();
     await t.pumpWidget(Zdrasti(preferences: p, network: network));
     await t.pumpAndSettle();
@@ -206,7 +209,10 @@ void main() {
     await p.saved;
     final before = jsonDecode(raw) as Map;
     final after = jsonDecode(store.raw!) as Map;
-    expect(after.remove('map')['done'], ['sofia.metro']);
+    expect(after.remove('map')['done'], {
+      'sofia.neighbors': 1,
+      'sofia.metro': 1,
+    });
     before.remove('map');
     expect(after, before);
     final copy = await Preferences.load(store);

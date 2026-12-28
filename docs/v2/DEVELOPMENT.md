@@ -189,3 +189,36 @@ Dependency resolution and generation succeeded with the existing SDK. Formatting
 Windows Chrome 159.0.8154.113 in an isolated headless profile used DevTools Protocol network emulation with HTTP cache disabled and the loopback server stopped. Online preparation succeeded. Each inspected fresh offline target received 15 worker responses and zero server hits. Cold tab restore retained three solved items and the exact partial Cyrillic answer. Recap still had an empty completion set. After offline Finish and reload, only sofia.metro was complete and the attempt was absent. Reconnection during replay showed wake and restored head.hat. A deliberately broken worker update left the old worker active and the saved completion intact. An early matching separator produced a missing glyph. The corrected final flow made zero external or extra fallback font requests.
 
 Changes cover learning.dart and demo_pack.dart for domain rules and content, lesson.dart and both ARBs for interaction, adventure.dart, shell.dart and preferences.dart for resume and completion, plus learning_test.dart, lesson_steps.dart and the existing shell, map and Kuker suites. Coverage includes 320 × 568 and 1280 × 800 at 200% text, keyboard operation, dark theme, reduced motion, real adapter integration through Chrome and fake network changes in tests. No physical native device or airplane-mode tests, other browsers, OS restart, full screen-reader audit or linguistic validation. Existing site storage, origin and eviction limits still apply.
+
+## GAME-001 — first playable Sofia draft, pending owner review
+
+Scope covers five linked four-item lessons, two optional discoveries, a five-item guided guardian, progress, replay, migration and the completion card. Refer to A1_SOFIA_CURRICULUM.md for the revision inventory and DECISIONS.md for storage and validation. All educational material is an internal draft awaiting language and teaching review.
+
+From app/ in PowerShell, with the installed Flutter 3.44.9, Dart 3.12.2 and Node, run the following.
+
+```powershell
+$env:Path = "$HOME\flutter-3.44.9\bin;$env:Path"
+flutter pub get
+flutter gen-l10n
+dart format --output=none --set-exit-if-changed (Get-ChildItem lib -Recurse -Filter *.dart | Where-Object DirectoryName -NotMatch 'l10n').FullName test
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+flutter build web --no-pub
+node tool/package.mjs
+node --check build/web/offline.js
+node --check build/web/offline-worker.js
+node tool/serve.mjs
+```
+
+Dependency resolution, generation, formatting (29 files, no changes), analysis (no issues), 49 tests, web release, Wasm dry run, 28-resource packaging and JS checks passed. The compiled chapter is inside the integrity-checked main.dart.js. Existing CI includes the new files.
+
+### Chrome walkthrough and results
+
+1. Prepare http://127.0.0.1:8732/ online in one profile. Equip Forest hat. Disable HTTP caching and networking through DevTools and stop the server. Close the app tab, set a blank tab offline before navigation, then reopen the same URL. Use normal navigation with service-worker bypass off.
+2. Open A1 and Sofia, inspect the puppy and bakery discovery, try a wrong greeting, retry and finish. Complete metro. In park matching, pick the first pair and reopen offline in a fresh tab. Continue must retain the solved fork and first pair.
+3. Finish park, tram and bakery. Check five completed lessons and guardian availability. Check the second guardian answer, close the tab and reopen offline. Continue must restore feedback. Complete the remaining turns, ticket and drink tasks. Verify that guardian credit appears only after Finish. Reload offline and inspect recap, replay and A2.
+4. Replay the challenge, restart the server and restore networking. Verify wake and the equipped hat. For update failure, serve a changed worker version with roboto_license.txt unavailable as in OFF-001. Request update, stop the server again and reopen offline.
+
+Completed all 25 exercises in isolated headless Chrome 159.0.8154.113 on Windows. DevTools Protocol network emulation reported offline, HTTP cache disabled and the local server stopped. Each fresh offline navigation recorded 15 service-worker responses, zero server hits and no external or additional fallback font requests. Both partial restores worked. Before guardian Finish only five lessons were saved. Offline reload after Finish showed all six entries, no current attempt and the trophy recap. During replay the sleeping cap gave way to the saved forest hat on reconnection. The failed replacement left the old worker active and the offline route available. Inspected desktop and a 360 × 740 phone viewport. Automated checks also cover 320 × 568 and 1280 × 800 at 200% text, independent languages, reset, migration, switching attempts, keyboard, list/map controls, no A2 unlock and motion.
+
+Changes span sofia.dart, demo_pack.dart, learning.dart, map_graph.dart, map_view.dart, map_terrain.dart, adventure.dart, preferences.dart, shell.dart, both ARBs and chapter, learning, map, shell and Kuker tests. No native device or physical airplane-mode validation, full browser restart, other browsers, full assistive technology or performance audit. Android tooling/device unavailable and iOS requires macOS. Existing same-profile, cache eviction and storage limits apply. Human language and teaching review remains open.
