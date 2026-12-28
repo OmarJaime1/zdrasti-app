@@ -1,6 +1,6 @@
 # GAME-001 — First playable offline Sofia chapter
 
-Status: ready for Codex as a draft-content vertical slice. Depends on DEV-001 through LRN-001 (merged PRs #1–6). Start from latest origin/v2. One bounded assignment within existing Plus allowance. Human Bulgarian, English/Spanish and pedagogical review remains pending; this is a playable internal preview, not published curriculum or an assessed CEFR qualification.
+Status: pending owner review of the playable draft. See [verification](../DEVELOPMENT.md). Depends on DEV-001 through LRN-001 (merged PRs #1–6). Start from latest origin/v2. One bounded assignment within existing Plus allowance. Human Bulgarian, English/Spanish and pedagogical review remains pending; this is a playable internal preview, not published curriculum or an assessed CEFR qualification.
 
 ## Goal
 Replace the single metro fixture, manual tram test checkpoint and guardian placeholder with a complete five-lesson introductory Sofia route and a distinct chapter guardian practice challenge. Reuse the existing map, learning engine, offline packaging, ordered local storage and customized Kuker. A learner can navigate from Bulgaria to A1 to Sofia, learn, pause, resume, replay, unlock and finish the whole preview without internet after initial preparation.

@@ -3,6 +3,8 @@ import 'l10n/app_localizations.dart';
 import 'map_graph.dart';
 import 'map_view.dart';
 import 'preferences.dart';
+import 'sofia.dart';
+import 'learning.dart';
 import 'theme.dart';
 
 class Adventure extends StatefulWidget {
@@ -15,7 +17,7 @@ class Adventure extends StatefulWidget {
   });
   final Preferences preferences;
   final ValueChanged<Region> navigate;
-  final VoidCallback? onLesson;
+  final ValueChanged<Stop>? onLesson;
   final bool offline;
   @override
   State<Adventure> createState() => _AdventureState();
@@ -88,8 +90,17 @@ class _AdventureState extends State<Adventure> {
     final description = switch (node.copy) {
       CopyKey.a1 => s.gateway,
       CopyKey.sofia => s.chapter,
-      CopyKey.metro => widget.onLesson == null ? s.packMissing : s.estimate,
-      CopyKey.tram => status == Availability.locked ? s.tramLocked : s.tramNote,
+      CopyKey.hello ||
+      CopyKey.park ||
+      CopyKey.food ||
+      CopyKey.tram ||
+      CopyKey.metro =>
+        widget.onLesson == null
+            ? s.packMissing
+            : status == Availability.locked
+            ? '${s.beforeStop} · ${atlas.nodes[node.from]!.title(s)}'
+            : byContent[node.content]!.objective.goal.inLanguage(p.instruction),
+      CopyKey.culture => s.cultureNote,
       CopyKey.guardian =>
         status == Availability.locked ? s.guardianLocked : s.guardianNote,
       CopyKey.dog => s.dogNote,
@@ -100,18 +111,16 @@ class _AdventureState extends State<Adventure> {
       StopKind.city => s.openCity,
       StopKind.lesson =>
         status == Availability.completed ? s.replaySample : s.startSample,
-      StopKind.checkpoint =>
-        status == Availability.available ? s.testComplete : null,
+      StopKind.guardian =>
+        status == Availability.completed ? s.replayGuardian : s.startGuardian,
       _ => null,
     };
     void activate() {
       if (!p.progress.eligible(node)) return;
       if (node.destination != null) {
         widget.navigate(node.destination!);
-      } else if (node.kind == StopKind.lesson) {
-        widget.onLesson?.call();
-      } else if (node.kind == StopKind.checkpoint) {
-        p.update(() => p.progress = p.progress.complete(node.id));
+      } else if (node.completable) {
+        widget.onLesson?.call(node);
       }
     }
 
@@ -142,8 +151,7 @@ class _AdventureState extends State<Adventure> {
             if (progress.eligible(node) && action != null) ...[
               Space.gap,
               FilledButton(
-                onPressed:
-                    node.kind == StopKind.lesson && widget.onLesson == null
+                onPressed: node.completable && widget.onLesson == null
                     ? null
                     : activate,
                 child: Text(action),
@@ -153,9 +161,7 @@ class _AdventureState extends State<Adventure> {
         ),
       ),
     );
-    final next = p.attempt != null && widget.onLesson != null
-        ? atlas.nodes[metroId]!
-        : progress.next;
+    final next = stopFor(p.attempt?.lesson.id) ?? progress.next;
     final controls = Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -185,6 +191,34 @@ class _AdventureState extends State<Adventure> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.onLesson == null) Text(s.packMissing),
+        if (p.legacyDemo != null && progress.done.isEmpty) Text(s.archived),
+        if (progress.finished)
+          Card(
+            color: t.colorScheme.primaryContainer,
+            child: Padding(
+              padding: Space.inset,
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.emoji_events_outlined,
+                    size: 40,
+                    color: t.colorScheme.primary,
+                  ),
+                  Semantics(
+                    liveRegion: true,
+                    header: true,
+                    child: Text(s.victory, style: t.textTheme.titleLarge),
+                  ),
+                  Text(s.celebrate, textAlign: TextAlign.center),
+                ],
+              ),
+            ),
+          ),
+        Text(
+          '${s.draftRoute} · ${progress.count}/5   |   ${s.guardian} · ${progress.status(atlas.nodes[guardianId]!).label(s)}',
+          style: t.textTheme.labelLarge,
+        ),
+        const SizedBox(height: 8),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           runSpacing: 8,
@@ -192,17 +226,13 @@ class _AdventureState extends State<Adventure> {
           children: [
             controls,
             FilledButton(
-              onPressed: next.kind == StopKind.lesson && widget.onLesson == null
+              onPressed: widget.onLesson == null
                   ? null
-                  : () {
-                      if (next.kind == StopKind.lesson) {
-                        widget.onLesson?.call();
-                      } else {
-                        select(next, snap: true);
-                      }
-                    },
+                  : () => widget.onLesson!(next),
               child: Text(
-                next.kind == StopKind.guardian ? s.seeGuardian : s.resume,
+                progress.finished && p.attempt == null
+                    ? s.replayChapter
+                    : s.resume,
               ),
             ),
           ],

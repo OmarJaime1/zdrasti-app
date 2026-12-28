@@ -1,3 +1,5 @@
+import 'chapter_support.dart';
+import 'package:zdrasti_preview/sofia.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'lesson_steps.dart';
@@ -41,9 +43,10 @@ void main() {
       Stop stop(String id, {String? dep, double x = .2}) => Stop(
         id,
         Region.chapter,
-        StopKind.checkpoint,
+        StopKind.lesson,
         CopyKey.tram,
         Offset(x, .3),
+        content: helloContent,
         requires: dep == null ? [] : [dep],
       );
       expect(atlas.inRegion(Region.country), hasLength(6));
@@ -70,55 +73,57 @@ void main() {
     },
   );
   test(
-    'Only eligible demo stops count, without duplicates or discovery gates',
+    'Typed outcomes only advance eligible stops and guardian needs all five',
     () {
       const start = MapProgress();
-      for (final n in stops.where((n) => n.id != metroId)) {
-        expect(start.complete(n.id), same(start));
+      for (final l in chapterLessons.skip(1)) {
+        expect(start.complete(finishData(l)), same(start));
       }
-      final one = start.complete(metroId);
-      expect(one.complete(metroId), same(one));
-      expect(one.status(atlas.nodes[guardianId]!), Availability.locked);
-      final both = one.complete(tramId);
-      expect(both.status(atlas.nodes[guardianId]!), Availability.available);
-      expect(both.complete(guardianId), same(both));
-      expect(both.done, hasLength(2));
+      final one = through(1);
+      expect(one.complete(finishData(hello)), same(one));
+      for (int i = 0; i < 5; i++) {
+        expect(
+          through(i).status(atlas.nodes[guardianId]!),
+          Availability.locked,
+        );
+      }
+      expect(through(5).next.id, guardianId);
+      expect(through(6).finished, isTrue);
+      expect(through(6).done, hasLength(6));
     },
   );
   test(
-    'Restore checks version, region, selected ID and prerequisite closure',
+    'Restore validates version, revisions, selected ID and prerequisites',
     () {
       for (final raw in [
         null,
         {},
         {
-          'version': 2,
-          'done': [metroId],
-        },
-        {'version': 1, 'done': 'metro'},
-        {
           'version': 1,
+          'done': [metroId, tramId],
+        },
+        {
+          'version': 2,
+          'done': {helloId: 0, metroId: 1, guardianId: 1},
           'region': 'bad',
-          'selected': tramId,
-          'done': [tramId, guardianId, '?', null, 1],
+          'selected': metroId,
         },
       ]) {
         final p = MapProgress.restore(raw);
         expect(p.done, isEmpty);
-        expect(p.region, Region.country);
         expect(p.selected, 'world.a1');
+        expect(p.region, Region.country);
       }
       final p = MapProgress.restore({
-        'version': 1,
+        'version': 2,
+        'done': {metroId: 1, helloId: 1, tramId: 1, '?': 1},
         'region': Region.chapter.id,
         'selected': 'bad',
-        'done': [tramId, metroId, metroId, '?'],
       });
-      expect(p.done, {metroId, tramId});
-      expect(p.selected, guardianId);
+      expect(p.done, {helloId, metroId});
+      expect(p.selected, parkId);
     },
   );
-
   testWidgets(
     'List parity, planned and locked details, optional dog, breadcrumbs',
     (t) async {
@@ -140,7 +145,7 @@ void main() {
       expect(find.text('Complete test checkpoint'), findsNothing);
       await tap(t, row(guardianId));
       expect(
-        find.textContaining('Finish the directions sample and'),
+        find.textContaining('Finish all five Sofia lessons'),
         findsOneWidget,
       );
       await tap(t, row('sofia.dog'));
@@ -158,6 +163,7 @@ void main() {
     (t) async {
       final store = Memory();
       final p = Preferences(store)
+        ..progress = through(1)
         ..winter = true
         ..outfit = const Outfit().equip(Variant.hat);
       await showApp(t, p);
@@ -165,34 +171,33 @@ void main() {
       await press('Continue');
       await press('A bakery');
       await press('Check');
-      expect(p.progress.done, isEmpty);
+      expect(p.progress.done, {helloId});
       await press('Try again');
       await press('The metro');
       await press('Check');
-      expect(p.progress.done, isEmpty);
+      expect(p.progress.done, {helloId});
       await t.pageBack();
       await t.pumpAndSettle();
-      expect(p.progress.done, isEmpty);
+      expect(p.progress.done, {helloId});
       await press('Continue');
       await completeRemaining(t);
       await press('Finish');
-      expect(p.progress.done, {metroId});
-      await press('Replay sample');
+      expect(p.progress.done, {helloId, metroId});
+      await press('Replay lesson');
       await press('The metro');
       await press('Check');
       await completeRemaining(t);
       await press('Finish');
-      expect(p.progress.done, {metroId});
+      expect(p.progress.done, {helloId, metroId});
       await press('Bulgaria');
       await press('Continue');
-      expect(p.progress.selected, tramId);
-      await press('Complete test checkpoint');
-      await press('Preview guardian');
-      expect(find.textContaining('No assessment'), findsOneWidget);
+      expect(p.attempt!.lesson, park);
+      await t.pageBack();
+      await t.pumpAndSettle();
       await p.saved;
       final copy = await Preferences.load(store);
-      expect(copy.progress.selected, guardianId);
-      expect(copy.progress.done, {metroId, tramId});
+      expect(copy.attempt!.lesson, park);
+      expect(copy.progress.done, {helloId, metroId});
       await t.pumpWidget(const SizedBox());
       await t.pumpWidget(Zdrasti(preferences: copy));
       await t.pumpAndSettle();
@@ -204,6 +209,7 @@ void main() {
       await copy.saved;
       final fresh = await Preferences.load(store);
       expect(fresh.progress.done, isEmpty);
+      expect(fresh.attempt, isNull);
       expect(fresh.progress.region, Region.country);
       expect(fresh.outfit.head, Variant.hat);
       expect(fresh.winter, isTrue);
@@ -280,26 +286,26 @@ void main() {
       expect(t.widget<KukerArt>(marker).outfit.fur, Variant.cocoa);
       double x() => t.getCenter(marker).dx;
       final initial = x();
-      await t.tap(pin(tramId));
-      await t.pumpAndSettle();
-      expect(x(), initial);
       await t.tap(pin(metroId));
       await t.pumpAndSettle();
-      p.update(() => p.progress = p.progress.complete(metroId));
+      expect(x(), initial);
+      await t.tap(pin(helloId));
       await t.pumpAndSettle();
-      await t.tap(pin(tramId));
+      p.update(() => p.progress = p.progress.complete(finishData(hello)));
+      await t.pumpAndSettle();
+      await t.tap(pin(metroId));
       await t.pump();
       await t.pump(const Duration(milliseconds: 200));
       expect(x(), greaterThan(initial));
-      expect(x(), lessThan(t.getCenter(pin(tramId)).dx));
-      await t.tap(pin(metroId));
+      expect(x(), lessThan(t.getCenter(pin(metroId)).dx));
+      await t.tap(pin(helloId));
       await t.pumpAndSettle();
       expect(x(), initial);
       p.update(() => p.motion = Motion.on);
       await t.pumpAndSettle();
-      await t.tap(pin(tramId));
+      await t.tap(pin(metroId));
       await t.pump();
-      expect(x(), t.getCenter(pin(tramId)).dx);
+      expect(x(), t.getCenter(pin(metroId)).dx);
       await t.pumpWidget(const SizedBox());
     },
   );

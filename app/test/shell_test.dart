@@ -1,3 +1,4 @@
+import 'chapter_support.dart';
 import 'package:flutter/material.dart';
 import 'lesson_steps.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,13 +27,20 @@ class Memory implements PreferenceStore {
   }
 }
 
-Future<void> start(WidgetTester tester, Size size, {double scale = 1}) async {
+Future<void> start(
+  WidgetTester tester,
+  Size size, {
+  double scale = 1,
+  int completed = 0,
+}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  await tester.pumpWidget(Zdrasti(preferences: Preferences(Memory())));
+  await tester.pumpWidget(
+    Zdrasti(preferences: Preferences(Memory())..progress = through(completed)),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -61,7 +69,7 @@ void main() {
     expect(find.text('Everyday Bulgarian'), findsOneWidget);
     await tap(t, find.text('Explore A1'));
     await tap(t, find.text('Explore Sofia'));
-    expect(find.text('Asking for directions'), findsOneWidget);
+    expect(find.text('Greetings'), findsOneWidget);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.text('Explore the capital'), findsOneWidget);
@@ -139,7 +147,7 @@ void main() {
   testWidgets(
     'Spanish guidance with English chrome, retry, resume and finish',
     (t) async {
-      await start(t, const Size(320, 568), scale: 2);
+      await start(t, const Size(320, 568), scale: 2, completed: 1);
       await tap(t, find.byTooltip('Profile'));
       await tap(t, find.text('Spanish').last);
       await tap(t, find.byTooltip('Adventure'));
@@ -221,7 +229,7 @@ void main() {
     await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('At the metro · 1 / 4'), findsOneWidget);
+    expect(find.text('New neighbors · 1 / 4'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Continue'), findsOneWidget);

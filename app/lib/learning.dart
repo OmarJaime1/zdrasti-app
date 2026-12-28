@@ -205,9 +205,10 @@ class DraftPack {
 }
 
 class Completion {
-  Completion._(this.id, this.revision);
-  final String id;
-  final int revision;
+  Completion._(this.lesson);
+  final LessonData lesson;
+  String get id => lesson.id;
+  int get revision => lesson.revision;
 }
 
 class Attempt {
@@ -259,7 +260,7 @@ class Attempt {
   Completion? finish() {
     if (!recap || _finished) return null;
     _finished = true;
-    return Completion._(lesson.id, lesson.revision);
+    return Completion._(lesson);
   }
 
   Map<String, Object?> toJson() => {

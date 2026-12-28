@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'map_graph.dart';
+import 'sofia.dart';
 import 'demo_pack.dart';
 import 'learning.dart';
 import 'kuker_state.dart';
@@ -27,6 +28,7 @@ class Preferences extends ChangeNotifier {
   final PreferenceStore store;
   MapProgress progress = const MapProgress();
   Attempt? attempt;
+  Map? legacyDemo;
   Outfit outfit = const Outfit();
   String ui = 'en', instruction = 'en';
   ThemeMode mode = ThemeMode.system;
@@ -51,10 +53,20 @@ class Preferences extends ChangeNotifier {
       }
       double volume(Object? v) =>
           v is num && v >= 0 && v <= 1 ? v.toDouble() : .6;
-      if (DemoPack.supports(DemoPack.manifest, 'en')) {
-        p.attempt = Attempt.restore(DemoPack.lesson, data['attempt']);
-      }
       p.progress = MapProgress.restore(data['map']);
+      final old = data['map'];
+      final rawAttempt = data['attempt'];
+      if (old is Map && old['version'] == 1) {
+        p.legacyDemo = {'map': old, 'attempt': ?rawAttempt};
+      } else {
+        if (data['legacyDemo'] is Map) p.legacyDemo = data['legacyDemo'];
+        if (rawAttempt is Map && DemoPack.supports(DemoPack.manifest, 'en')) {
+          final n = stopFor(rawAttempt['lesson']);
+          if (n != null && p.progress.eligible(n)) {
+            p.attempt = Attempt.restore(byContent[n.content]!, rawAttempt);
+          }
+        }
+      }
       p.outfit = Outfit.restore(data['outfit']);
       p.ui = data['ui'] == 'es' ? 'es' : 'en';
       p.instruction = data['instruction'] == 'es' ? 'es' : 'en';
@@ -84,6 +96,7 @@ class Preferences extends ChangeNotifier {
     change();
     final snapshot = jsonEncode({
       'map': progress.toJson(),
+      if (legacyDemo != null) 'legacyDemo': legacyDemo,
       if (attempt != null) 'attempt': attempt!.toJson(),
       'outfit': outfit.toJson(),
       'ui': ui,

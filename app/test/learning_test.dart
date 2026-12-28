@@ -1,3 +1,5 @@
+import 'chapter_support.dart';
+import 'package:zdrasti_preview/sofia.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:zdrasti_preview/l10n/app_localizations.dart';
@@ -14,7 +16,7 @@ import 'kuker_test.dart' show FakeNetwork, hit, art;
 import 'offline_test.dart' show Blocked;
 import 'package:zdrasti_preview/network.dart';
 
-final lesson = DemoPack.lesson;
+final lesson = metro;
 void solve(Attempt a) {
   final e = a.item;
   expect(
@@ -34,7 +36,7 @@ void main() {
     solve(a);
     final p = Preferences(store)
       ..attempt = a
-      ..progress = const MapProgress().complete(metroId)
+      ..progress = through(2)
       ..winter = true;
     await t.pumpWidget(Zdrasti(preferences: p));
     await t.pumpAndSettle();
@@ -82,13 +84,13 @@ void main() {
       final store = Memory()
         ..raw = jsonEncode({
           'attempt': {...Attempt(lesson).toJson(), 'revision': 0},
-          'map': const MapProgress().complete(metroId).toJson(),
+          'map': through(2).toJson(),
           'outfit': {'head': 'head.hat'},
           'ui': 'es',
         });
       final p = await Preferences.load(store);
       expect(p.attempt, isNull);
-      expect(p.progress.done, {metroId});
+      expect(p.progress.done, {helloId, metroId});
       expect(p.ui, 'es');
       expect(p.outfit.head.id, 'head.hat');
     },
@@ -281,7 +283,7 @@ void main() {
     solve(retry);
     for (final change in <Map<String, Object?>>[
       {'lesson': 'old'},
-      {'revision': 1},
+      {'revision': 2},
       {'item': 'write'},
       {
         'input': ['unknown'],
@@ -333,6 +335,7 @@ void main() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     final store = Memory();
     final p = Preferences(store)
+      ..progress = through(1)
       ..mode = ThemeMode.dark
       ..motion = Motion.on
       ..ui = 'es';
@@ -371,20 +374,19 @@ void main() {
     await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
     await hit(t, find.text('Resumen'));
-    expect(copy.progress.done, isEmpty);
+    expect(copy.progress.done, {helloId});
     await hit(t, find.text('Finalizar'));
     await copy.saved;
     final saved = await Preferences.load(store);
     expect(saved.attempt, isNull);
-    expect(saved.progress.done, {metroId});
+    expect(saved.progress.done, {helloId, metroId});
     expect(saved.ui, 'es');
     expect(saved.instruction, 'en');
   });
   testWidgets('Invalid pack blocks entry and preserves prior progress', (
     t,
   ) async {
-    final p = Preferences(Memory())
-      ..progress = const MapProgress().complete(metroId);
+    final p = Preferences(Memory())..progress = through(2);
     await t.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -393,13 +395,13 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.textContaining('unavailable in this build'), findsWidgets);
-    expect(p.progress.done, {metroId});
+    expect(p.progress.done, {helloId, metroId});
     expect(p.attempt, isNull);
   });
   testWidgets(
     'Failed attempt writes remain visible and restart requires consent',
     (t) async {
-      final p = Preferences(Blocked());
+      final p = Preferences(Blocked())..progress = through(1);
       await t.pumpWidget(Zdrasti(preferences: p));
       await t.pumpAndSettle();
       await hit(t, find.text('Continue'));

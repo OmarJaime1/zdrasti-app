@@ -28,3 +28,18 @@ Implement the engine with one short, clearly marked draft technical lesson based
 
 ## GAME-001 boundary
 Implement the five proposed objectives in one internal playable chapter, using original short draft content and a guided guardian practice scenario. Keep draft labels and a revision-specific review inventory. No human review is implied by implementing or merging the software; publication and assessed progression require actual language and pedagogy approval. See [GAME-001](tasks/GAME-001.md).
+
+## GAME-001 internal review inventory
+
+Pack zdrasti.sofia, schema 1, version 1. Original practice scenarios based on this brief, with the LRN-001 metro fixture adapted to the chapter. Each exercise ID is scoped to the lesson and shares its revision. All rows await native Bulgarian, English and Spanish language review and pedagogical review.
+
+| Content ID | Revision | Objective | Tasks | Review |
+|---|---:|---|---:|---|
+| sofia.practice.hello | 1 | a1.sofia.greet | 4 | Pending |
+| sofia.practice.where | 1 | a1.sofia.where | 4 | Pending |
+| sofia.practice.park | 1 | a1.sofia.directions | 4 | Pending |
+| sofia.practice.ticket | 1 | a1.sofia.transport | 4 | Pending |
+| sofia.practice.food | 1 | a1.sofia.food | 4 | Pending |
+| sofia.practice.guardian | 1 | a1.sofia.guardian | 5 | Pending |
+
+The guardian revisits greetings, location, directions, a ticket and a drink in that order. Review each prompt against the models, available alternatives and correction text in both languages. Check register, Cyrillic guidance, natural word order, number agreement, spelling variants, cultural notes, ambiguity and teaching sequence. Record actual reviewers, dates and covered revisions only after review. Recheck revised material. Completion records participation in guided draft practice only.
