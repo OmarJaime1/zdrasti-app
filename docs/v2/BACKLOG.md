@@ -11,3 +11,14 @@ No schedule pressure. One scoped Codex assignment at a time; each requires revie
 | GAME-001 | Five draft Sofia lessons, chapter guardian practice and complete offline journey | DEV-001 through LRN-001; human review before publication | Complete (PR #7 merged; internal draft) |
 
 KUK-001 and MAP-001 can run independently only after shared interfaces and branch strategy are agreed. Do not start simultaneous expensive agents unnecessarily. Backend, real AI, cosmetics payments and full A1 remain later. Keep legacy code as reference. Track actual Codex work via PRs and test reports, not a fictional completion percentage.
+
+## Phase 05 proposed sequence
+| ID | Scope | Dependency | Status |
+|---|---|---|---|
+| REW-001 | First-completion XP, achievements and one earned cosmetic | GAME-001 | Ready |
+| KUK-002 | Accessible wardrobe and reusable cosmetic catalog/collections | REW-001 | Proposed |
+| ASM-001 | Reusable guardian assessment design and engine | LRN-001, GAME-001, human review before assessed use | Proposed |
+| ART-001 | Map and mascot visual/animation polish; scope with owner and asset review | GAME-001, KUK-002 | Proposed |
+| AUD-001 | Instructional Bulgarian audio and independent music/effects; provenance and review | LRN-001, content/asset review | Proposed |
+
+Sequence after REW-001 may change based on playtesting and review. No deadlines or full application completion percentage. Human curriculum review can proceed separately. Only REW-001 is authorized as a prepared implementation scope; other entries need their own specifications.
