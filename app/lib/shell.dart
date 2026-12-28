@@ -6,6 +6,7 @@ import 'kuker_state.dart';
 import 'destinations.dart';
 import 'l10n/app_localizations.dart';
 import 'lesson.dart';
+import 'learning.dart';
 import 'preferences.dart';
 import 'theme.dart';
 import 'demo_pack.dart';
@@ -29,7 +30,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int selected = 0;
-  final session = LessonSession();
+
   final companion = KukerController();
   final scroll = ScrollController();
   late final NetworkMonitor? monitor;
@@ -72,8 +73,12 @@ class _ShellState extends State<Shell> {
 
   Future<void> openLesson() async {
     final reduce = MediaQuery.disableAnimationsOf(context);
-    final result = await Navigator.of(context).push<String>(
-      PageRouteBuilder<String>(
+    final p = widget.preferences;
+    if (!DemoPack.supports(widget.pack, p.instruction)) return;
+    if (p.attempt == null) p.update(() => p.attempt = Attempt(DemoPack.lesson));
+    final session = p.attempt!;
+    final result = await Navigator.of(context).push<Completion>(
+      PageRouteBuilder<Completion>(
         transitionDuration: reduce
             ? Duration.zero
             : const Duration(milliseconds: 200),
@@ -82,6 +87,7 @@ class _ShellState extends State<Shell> {
             : const Duration(milliseconds: 150),
         pageBuilder: (_, animation, secondary) => Lesson(
           session: session,
+          preferences: p,
           outfit: widget.preferences.outfit,
           network: monitor,
           instruction: widget.preferences.instruction,
@@ -90,13 +96,16 @@ class _ShellState extends State<Shell> {
             FadeTransition(opacity: animation, child: child),
       ),
     );
-    if (mounted && result == Directions.id) {
-      final p = widget.preferences;
-      p.update(
-        () => p.progress = p.progress
-            .complete(metroId)
-            .select(atlas.nodes[metroId]!),
-      );
+    if (mounted &&
+        result != null &&
+        identical(p.attempt, session) &&
+        session.recap &&
+        result.id == directionsContent &&
+        result.revision == session.lesson.revision) {
+      p.update(() {
+        p.attempt = null;
+        p.progress = p.progress.complete(metroId).select(atlas.nodes[metroId]!);
+      });
       if (scroll.hasClients) scroll.jumpTo(0);
     }
   }

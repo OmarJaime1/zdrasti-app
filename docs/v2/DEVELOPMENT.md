@@ -156,3 +156,36 @@ Private browsing, storage restrictions, clearing site data or eviction may preve
 - Visually inspected the country → A1 → Sofia route and sleeping companion, selected cocoa fur and Forest hat while offline, finished the metro sample and changed UI to Spanish. A second offline reopen restored Spanish, Sofia metro selection, metro completion, unlocked tram and head.hat. The cap stayed visible during celebration. Reconnecting during replay preserved the selected answer and restored the hat. Disconnect and reconnect also worked on the wardrobe. Verified a 360 × 700 view in addition to desktop. Final inspected app traffic showed zero external requests or extra fallback font requests.
 - Withholding roboto_license.txt produced a localized unconfirmed state. Serving a different worker version with that file unavailable left the previous worker activated. After stopping the server and opening another offline target, the same saved Sofia map loaded. No successful migration across different real releases was tested.
 - Review network.dart, browser_network.dart, preparation*.dart, demo_pack.dart, main/shell, adventure/lesson, preferences, Kuker UI/controller, theme and EN/ES ARBs. Release files live in web/flutter_bootstrap.js and tool/. Pubspec and lockfile, app CI, offline_test.dart and kuker_test.dart cover integration. See DECISIONS for tradeoffs. Android tooling/device unavailable and iOS requires macOS. No native airplane-mode, other browser, full assistive technology or performance certification. Review these limits before wider use.
+
+## LRN-001 — pending owner review
+
+The four-step draft replaces the earlier one-question preview. The previous in-memory-only limitation no longer applies to this lesson. See DECISIONS for the schema and evaluation rules. This engineering fixture still needs native Bulgarian, English/Spanish and pedagogical review before publication or assessed use.
+
+### Reproduce from app/ in PowerShell
+
+```powershell
+$env:Path = "$HOME\flutter-3.44.9\bin;$env:Path"
+flutter pub get
+flutter gen-l10n
+dart format --output=none --set-exit-if-changed (Get-ChildItem lib -Recurse -Filter *.dart | Where-Object DirectoryName -NotMatch 'l10n').FullName test
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+flutter build web --no-pub
+node tool/package.mjs
+node --check build/web/offline.js
+node --check build/web/offline-worker.js
+node tool/serve.mjs
+```
+
+Dependency resolution and generation succeeded with the existing SDK. Formatting checked 26 handwritten files with zero changes, analysis found no issues and 44 tests passed. Release web build, Wasm dry run, 28-resource packaging and JS checks passed. No changes to the worker or CI configuration were needed.
+
+1. Prepare http://127.0.0.1:8732/ as in OFF-001. Choose Forest hat. With HTTP caching disabled and the server stopped, close the app tab, enable Network Offline in a fresh tab in the same profile before navigation and reopen the URL. Choose Continue.
+2. Select The metro. Check and advance. Match къде with where and метрото with the metro. Build Извинете, къде е метрото? in order. Enter Къде е in the last field. Close the tab and reopen offline again. Continue should restore step four and that partial text. Complete the sentence and check. Open recap. The tram must still be locked for a first attempt.
+3. Finish offline and reload. Verify the Sofia metro completion and cleared attempt. Replay and reconnect. Verify wake and restored hat. Try independent UI and instruction locales, hints, wrong answers, clear, confirmed restart and map reset.
+4. To reproduce failure handling see OFF-001. A new worker with a missing listed asset must leave the working version usable. Invalid demo pack and failed preference writes are exercised by widget tests.
+
+### Observations and limits
+
+Windows Chrome 159.0.8154.113 in an isolated headless profile used DevTools Protocol network emulation with HTTP cache disabled and the loopback server stopped. Online preparation succeeded. Each inspected fresh offline target received 15 worker responses and zero server hits. Cold tab restore retained three solved items and the exact partial Cyrillic answer. Recap still had an empty completion set. After offline Finish and reload, only sofia.metro was complete and the attempt was absent. Reconnection during replay showed wake and restored head.hat. A deliberately broken worker update left the old worker active and the saved completion intact. An early matching separator produced a missing glyph. The corrected final flow made zero external or extra fallback font requests.
+
+Changes cover learning.dart and demo_pack.dart for domain rules and content, lesson.dart and both ARBs for interaction, adventure.dart, shell.dart and preferences.dart for resume and completion, plus learning_test.dart, lesson_steps.dart and the existing shell, map and Kuker suites. Coverage includes 320 × 568 and 1280 × 800 at 200% text, keyboard operation, dark theme, reduced motion, real adapter integration through Chrome and fake network changes in tests. No physical native device or airplane-mode tests, other browsers, OS restart, full screen-reader audit or linguistic validation. Existing site storage, origin and eviction limits still apply.
