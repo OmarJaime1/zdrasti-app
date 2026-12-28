@@ -7,7 +7,7 @@ No schedule pressure. One scoped Codex assignment at a time; each requires revie
 | KUK-001 | Reactive layered mascot spike, outfit persistence and simulated offline cap | DEV-001, UI-001 | Complete (PR #3 merged) |
 | MAP-001 | Pannable map spike, demo unlocks, local progress and accessible list | DEV-001, UI-001, KUK-001 | Complete (PR #4 merged) |
 | OFF-001 | Validate local storage, offline reload, content packs and real connectivity-driven Kuker sleeping mode | DEV-001, UI-001, KUK-001, MAP-001 | Complete (PR #5 merged; prepared Chrome release) |
-| LRN-001 | Versioned lesson model, four exercise types and offline resume | OFF-001; draft fixture only, human review before publication | Ready |
+| LRN-001 | Versioned lesson model, four exercise types and offline resume | OFF-001; draft fixture only, human review before publication | Pending review |
 | GAME-001 | Integrate small Sofia adventure and chapter guardian | UI-001, KUK-001, MAP-001, LRN-001 | Planned |
 
 KUK-001 and MAP-001 can run independently only after shared interfaces and branch strategy are agreed. Do not start simultaneous expensive agents unnecessarily. Backend, real AI, cosmetics payments and full A1 remain later. Keep legacy code as reference. Track actual Codex work via PRs and test reports, not a fictional completion percentage.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'lesson_steps.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zdrasti_preview/main.dart';
 import 'package:zdrasti_preview/preferences.dart';
@@ -155,6 +156,7 @@ void main() {
       await tap(t, find.text('El metro'));
       await tap(t, find.text('Check'));
       expect(find.textContaining('¡Correcto!'), findsOneWidget);
+      await completeRemaining(t);
       await tap(t, find.text('Finish'));
       expect(find.text('Continue'), findsOneWidget);
     },
@@ -219,7 +221,7 @@ void main() {
     await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('A1 · Directions preview'), findsOneWidget);
+    expect(find.text('At the metro · 1 / 4'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Continue'), findsOneWidget);

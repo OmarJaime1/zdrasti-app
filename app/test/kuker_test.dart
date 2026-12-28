@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'package:zdrasti_preview/network.dart';
 import 'package:flutter/material.dart';
+import 'lesson_steps.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zdrasti_preview/kuker_art.dart';
@@ -192,6 +193,7 @@ void main() {
     expect(art(t).cap, isTrue);
     await t.pump(KukerController.duration);
     expect(art(t).pose, Pose.sleepy);
+    await completeRemaining(t);
     await hit(t, find.text('Finish'));
     await hit(t, find.text('Kuker'));
     expect(art(t).cap, isTrue);

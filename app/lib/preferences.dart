@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'map_graph.dart';
+import 'demo_pack.dart';
+import 'learning.dart';
 import 'kuker_state.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +26,7 @@ class Preferences extends ChangeNotifier {
   Preferences(this.store);
   final PreferenceStore store;
   MapProgress progress = const MapProgress();
+  Attempt? attempt;
   Outfit outfit = const Outfit();
   String ui = 'en', instruction = 'en';
   ThemeMode mode = ThemeMode.system;
@@ -48,6 +51,9 @@ class Preferences extends ChangeNotifier {
       }
       double volume(Object? v) =>
           v is num && v >= 0 && v <= 1 ? v.toDouble() : .6;
+      if (DemoPack.supports(DemoPack.manifest, 'en')) {
+        p.attempt = Attempt.restore(DemoPack.lesson, data['attempt']);
+      }
       p.progress = MapProgress.restore(data['map']);
       p.outfit = Outfit.restore(data['outfit']);
       p.ui = data['ui'] == 'es' ? 'es' : 'en';
@@ -78,6 +84,7 @@ class Preferences extends ChangeNotifier {
     change();
     final snapshot = jsonEncode({
       'map': progress.toJson(),
+      if (attempt != null) 'attempt': attempt!.toJson(),
       'outfit': outfit.toJson(),
       'ui': ui,
       'instruction': instruction,

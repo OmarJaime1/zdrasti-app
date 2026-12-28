@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'lesson_steps.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zdrasti_preview/kuker_art.dart';
@@ -173,11 +174,13 @@ void main() {
       await t.pumpAndSettle();
       expect(p.progress.done, isEmpty);
       await press('Continue');
+      await completeRemaining(t);
       await press('Finish');
       expect(p.progress.done, {metroId});
       await press('Replay sample');
       await press('The metro');
       await press('Check');
+      await completeRemaining(t);
       await press('Finish');
       expect(p.progress.done, {metroId});
       await press('Bulgaria');

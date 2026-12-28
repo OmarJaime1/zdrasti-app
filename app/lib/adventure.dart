@@ -64,7 +64,10 @@ class _AdventureState extends State<Adventure> {
     if (mounted && confirmed == true) {
       list = false;
       jump++;
-      p.update(() => p.progress = const MapProgress());
+      p.update(() {
+        p.progress = const MapProgress();
+        p.attempt = null;
+      });
       Scrollable.ensureVisible(context, alignment: 0);
     }
   }
@@ -150,7 +153,9 @@ class _AdventureState extends State<Adventure> {
         ),
       ),
     );
-    final next = progress.next;
+    final next = p.attempt != null && widget.onLesson != null
+        ? atlas.nodes[metroId]!
+        : progress.next;
     final controls = Wrap(
       spacing: 8,
       runSpacing: 8,
