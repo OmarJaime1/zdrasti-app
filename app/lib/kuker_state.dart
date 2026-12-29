@@ -2,21 +2,8 @@ import 'dart:async';
 import 'rewards.dart';
 import 'package:flutter/foundation.dart';
 
-enum Slot { fur, sash, head }
-
-enum Variant {
-  cream(Slot.fur, 'fur.cream'),
-  cocoa(Slot.fur, 'fur.cocoa'),
-  red(Slot.sash, 'sash.red'),
-  teal(Slot.sash, 'sash.teal'),
-  sofiaGold(Slot.sash, goldSashId),
-  none(Slot.head, 'head.none'),
-  hat(Slot.head, 'head.hat');
-
-  const Variant(this.slot, this.id);
-  final Slot slot;
-  final String id;
-}
+import 'catalog.dart';
+export 'catalog.dart';
 
 @immutable
 class Outfit {
@@ -29,7 +16,8 @@ class Outfit {
     Slot.head => head,
   };
   Outfit equip(Variant v, {RewardLedger rewards = const RewardLedger()}) =>
-      v == Variant.sofiaGold && !rewards.ownsGold
+      !v.owned(rewards) || !v.fits(v.slot) ? this : preview(v);
+  Outfit preview(Variant v) => !v.fits(v.slot)
       ? this
       : switch (v.slot) {
           Slot.fur => Outfit._(v, sash, head),
@@ -45,7 +33,7 @@ class Outfit {
   }) {
     var outfit = const Outfit();
     if (raw is Map) {
-      for (final v in Variant.values) {
+      for (final v in Catalog.browse()) {
         if (raw[v.slot.name] == v.id) {
           outfit = outfit.equip(v, rewards: rewards);
         }

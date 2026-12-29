@@ -238,12 +238,15 @@ void main() {
     await t.pumpWidget(Zdrasti(preferences: p));
     await t.pumpAndSettle();
     await hit(t, find.text('Kuker'));
+    await hit(t, find.byKey(const ValueKey(goldSashId)));
     expect(
       t
-          .widget<OutlinedButton>(find.byKey(const ValueKey(goldSashId)))
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Apply'))
           .onPressed,
       isNull,
     );
+    expect(art(t).outfit.sash, Variant.sofiaGold);
+    expect(p.outfit.sash, Variant.red);
     expect(find.textContaining('Sofia golden sash · Locked'), findsOneWidget);
     await hit(t, find.text('Profile'));
     expect(find.text('0 XP'), findsOneWidget);
@@ -279,10 +282,11 @@ void main() {
           size.width < 800 ? find.byTooltip(label) : find.text(label).first,
         );
         await page('Kuker');
-        final control = find.text('Usar faja');
+        await hit(t, find.byKey(const ValueKey(goldSashId)));
+        final control = find.text('Aplicar');
         await t.ensureVisible(control);
         await t.pumpAndSettle();
-        expect(find.bySemanticsLabel(RegExp('Usar faja')), findsWidgets);
+        expect(find.bySemanticsLabel(RegExp('Aplicar')), findsWidgets);
         Focus.of(t.element(control)).requestFocus();
         await t.pump();
         await t.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -290,7 +294,10 @@ void main() {
         expect(art(t).cap, isTrue);
         expect(art(t).outfit.sash, Variant.sofiaGold);
         expect(
-          find.textContaining('Faja dorada de Sofía · Equipada'),
+          find.descendant(
+            of: find.byKey(const ValueKey(goldSashId)),
+            matching: find.text('Equipada'),
+          ),
           findsOneWidget,
         );
         await source.send(t, false);
