@@ -223,7 +223,7 @@ Completed all 25 exercises in isolated headless Chrome 159.0.8154.113 on Windows
 
 Changes span sofia.dart, demo_pack.dart, learning.dart, map_graph.dart, map_view.dart, map_terrain.dart, adventure.dart, preferences.dart, shell.dart, both ARBs and chapter, learning, map, shell and Kuker tests. No native device or physical airplane-mode validation, full browser restart, other browsers, full assistive technology or performance audit. Android tooling/device unavailable and iOS requires macOS. Existing same-profile, cache eviction and storage limits apply. Human language and teaching review remains open.
 
-## REW-001 — first-completion rewards, pending owner review
+## REW-001 — merged first-completion rewards
 
 Scope includes rewards.dart and sofia_ids.dart for versioned practice milestones, map_graph.dart for shared IDs, shell.dart and preferences.dart for validated Finish and migration, reward_widgets.dart, adventure.dart, destinations.dart, Kuker controls/state/painter and both ARBs. Test coverage lives in rewards_test.dart plus the chapter, Kuker and map regressions. See DECISIONS for rules and reset behavior. Existing offline packaging and CI include the new Dart sources. No asset downloads or dependency changes.
 
