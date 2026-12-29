@@ -43,3 +43,6 @@ Pack zdrasti.sofia, schema 1, version 1. Original practice scenarios based on th
 | sofia.practice.guardian | 1 | a1.sofia.guardian | 5 | Pending |
 
 The guardian revisits greetings, location, directions, a ticket and a drink in that order. Review each prompt against the models, available alternatives and correction text in both languages. Check register, Cyrillic guidance, natural word order, number agreement, spelling variants, cultural notes, ambiguity and teaching sequence. Record actual reviewers, dates and covered revisions only after review. Recheck revised material. Completion records participation in guided draft practice only.
+
+## ASM-001 boundary
+See [ASM-001](tasks/ASM-001.md). Add one distinct optional draft independent-practice check after the five lessons, without replacing guided guardian or its existing rewards. Proposed form: ten items, two per objective, one point each; practice target 8/10 with at least one correct per objective. Delayed feedback and targeted review; no timer, negative points, XP, mastery or certificate. This threshold is an engineering/playtesting choice, not validated standard-setting. Retakes on the same form do not prove delayed retention. Record assessment ID/revision, item-objective mapping and actual review status; human language/pedagogy review and validation remain mandatory before assessed use or publication.
