@@ -35,12 +35,16 @@ class Preferences extends ChangeNotifier {
   Outfit _outfit = const Outfit();
   Outfit get outfit => _outfit;
   set outfit(Outfit value) {
-    if (value.sash == Variant.sofiaGold && !rewards.ownsGold) return;
+    if (Slot.values.any(
+      (slot) => !value.at(slot).fits(slot) || !value.at(slot).owned(rewards),
+    )) {
+      return;
+    }
     _outfit = value;
   }
 
   void equip(Variant item) {
-    if (item == Variant.sofiaGold && !rewards.ownsGold) return;
+    if (!item.fits(item.slot) || !item.owned(rewards)) return;
     update(() => outfit = outfit.equip(item, rewards: rewards));
   }
 

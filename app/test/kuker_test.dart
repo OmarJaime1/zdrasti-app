@@ -65,10 +65,13 @@ void main() {
       await t.pumpAndSettle();
       await hit(t, find.byTooltip('Kuker'));
       await hit(t, find.text('Sombrero verde'));
+      await hit(t, find.text('Aplicar'));
       expect(art(t).outfit.head, Variant.hat);
       await network.send(t, true);
       expect(find.text('Sin conexión'), findsOneWidget);
       expect(art(t).cap, isTrue);
+      await hit(t, find.text('Prueba una reacción'));
+      await t.pumpAndSettle();
       await hit(t, find.text('Animar'));
       expect(art(t).pose, Pose.encourage);
       await t.pumpWidget(const SizedBox());
@@ -121,7 +124,7 @@ void main() {
     () async {
       final store = SlowStore();
       final p = Preferences(store);
-      for (final v in Variant.values) {
+      for (final v in Catalog.browse(collection: Collection.starter)) {
         p.update(() => p.outfit = p.outfit.equip(v));
       }
       p.update(() => p.instruction = 'es');
@@ -159,6 +162,7 @@ void main() {
       Variant.hat,
     ]) {
       await hit(t, find.byKey(ValueKey(v.id)));
+      await hit(t, find.text('Apply'));
       expect(art(t).outfit.at(v.slot), v);
     }
     await network.send(t, true);
@@ -167,6 +171,8 @@ void main() {
     await p.saved;
     final raw = store.raw;
     expect(jsonDecode(raw!)['outfit']['head'], 'head.hat');
+    await hit(t, find.text('Try a reaction'));
+    await t.pumpAndSettle();
     await hit(t, find.text('Wave'));
     expect(art(t).pose, Pose.wave);
     expect(art(t).cap, isTrue);
@@ -239,6 +245,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.bySemanticsLabel(RegExp('Fluffy Kuker')), findsOneWidget);
     expect(art(t).reduced, isTrue);
+    await hit(t, find.text("Try a reaction"));
+    await t.pumpAndSettle();
     final target = find.widgetWithText(OutlinedButton, 'Wave');
     await t.ensureVisible(target);
     Focus.of(t.element(find.text('Wave'))).requestFocus();

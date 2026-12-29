@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'destinations.dart';
+import 'reward_widgets.dart';
 import 'kuker_art.dart';
 import 'kuker_state.dart';
 import 'l10n/app_localizations.dart';
@@ -82,155 +82,216 @@ class Companion extends StatelessWidget {
   }
 }
 
-class Kuker extends StatelessWidget {
+class Kuker extends StatefulWidget {
   const Kuker({super.key, required this.preferences, required this.controller});
   final Preferences preferences;
   final KukerController controller;
   @override
+  State<Kuker> createState() => _KukerState();
+}
+
+class _KukerState extends State<Kuker> {
+  Variant? candidate;
+  Collection? collection;
+  Slot? slot;
+  final previewKey = GlobalKey();
+  final cancelFocus = FocusNode();
+  @override
+  void dispose() {
+    cancelFocus.dispose();
+    super.dispose();
+  }
+
+  void tryOn(Variant v) {
+    setState(() => candidate = v);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || candidate != v) return;
+      cancelFocus.requestFocus();
+      Scrollable.ensureVisible(previewKey.currentContext!);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
-    final t = Theme.of(context);
-    final outfit = preferences.outfit;
+    final theme = Theme.of(context);
+    final p = widget.preferences;
+    final current = candidate;
+    final shown = current == null ? p.outfit : p.outfit.preview(current);
     final labels = {
-      Variant.cream: s.creamFur,
-      Variant.cocoa: s.cocoaFur,
-      Variant.red: s.redSash,
-      Variant.teal: s.tealSash,
-      Variant.none: s.bareHead,
-      Variant.hat: s.greenHat,
+      Slot.fur: s.furSlot,
+      Slot.sash: s.sashSlot,
+      Slot.head: s.headSlot,
     };
-    final gold = outfit.sash == Variant.sofiaGold;
-    final unlocked = preferences.rewards.ownsGold;
-    final goldState = gold
+    String status(Variant v) => p.outfit.at(v.slot) == v
         ? s.equipped
-        : unlocked
+        : v.owned(p.rewards)
         ? s.unlocked
-        : s.goldLocked;
-    final controls = {
-      Pose.wave: s.waveAction,
-      Pose.happy: s.happyAction,
-      Pose.encourage: s.encourageAction,
-      Pose.thinking: s.thinkAction,
-      Pose.idle: s.resetAction,
-    };
+        : s.locked;
     final preview = Card(
+      key: previewKey,
       child: Padding(
         padding: Space.inset,
-        child: Companion(controller: controller, outfit: outfit),
+        child: Column(
+          children: [
+            Companion(controller: widget.controller, outfit: shown),
+            ListenableBuilder(
+              listenable: widget.controller,
+              builder: (_, _) => widget.controller.offline
+                  ? Text(s.capHint)
+                  : const SizedBox.shrink(),
+            ),
+            Space.gap,
+            if (current != null) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  '${s.previewItem} · ${current.copy(s).$1} · ${status(current)}',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              if (current.slot == Slot.head && current != Variant.none) ...[
+                Text(s.staticView),
+                _Sample(current, shown),
+              ],
+              if (!current.owned(p.rewards))
+                Text(current.requires!.criterion(s)),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton(
+                    onPressed:
+                        current.owned(p.rewards) &&
+                            p.outfit.at(current.slot) != current
+                        ? () {
+                            p.equip(current);
+                            setState(() => candidate = null);
+                          }
+                        : null,
+                    child: Text(s.applyItem),
+                  ),
+                  TextButton(
+                    focusNode: cancelFocus,
+                    onPressed: () => setState(() => candidate = null),
+                    child: Text(s.cancelItem),
+                  ),
+                ],
+              ),
+            ] else
+              Text(s.tryHint, textAlign: TextAlign.center),
+          ],
+        ),
       ),
     );
-    final actions = Column(
+
+    final items = Catalog.browse(collection: collection, slot: slot);
+    final catalog = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          child: Padding(
-            padding: Space.inset,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s.playground, style: t.textTheme.titleLarge),
-                Space.gap,
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final entry in controls.entries)
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        onPressed: () => controller.react(entry.key),
-                        child: Text(entry.value),
-                      ),
-                  ],
-                ),
-              ],
+        Text(s.wardrobe, style: theme.textTheme.headlineSmall),
+        _Filters<Collection>(s.collectionFilter, collection, {
+          for (final c in Collection.values) c: c.label(s),
+        }, (v) => setState(() => collection = v)),
+        _Filters<Slot>(
+          s.categoryFilter,
+          slot,
+          labels,
+          (v) => setState(() => slot = v),
+        ),
+        if (collection != null || slot != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => setState(() {
+                collection = null;
+                slot = null;
+              }),
+              child: Text(s.resetFilters),
             ),
           ),
-        ),
+        if (items.isEmpty) Text(s.emptySet),
+        if (items.any((v) => v.collection == Collection.seasonal))
+          Text(s.seasonNote),
         Space.gap,
-        Card(
-          child: Padding(
-            padding: Space.inset,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s.outfitPreview, style: t.textTheme.titleLarge),
-                for (final entry in {
-                  Slot.fur: s.furSlot,
-                  Slot.sash: s.sashSlot,
-                  Slot.head: s.headSlot,
-                }.entries) ...[
-                  Space.gap,
-                  Text(entry.value, style: t.textTheme.titleMedium),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final item in labels.entries.where(
-                        (e) => e.key.slot == entry.key,
-                      ))
-                        ChoiceChip(
-                          key: ValueKey(item.key.id),
-                          materialTapTargetSize: MaterialTapTargetSize.padded,
-                          showCheckmark: true,
-                          label: Text(item.value),
-                          selected: outfit.at(entry.key) == item.key,
-                          onSelected: (_) => preferences.equip(item.key),
-                        ),
-                    ],
-                  ),
-                  if (entry.key == Slot.sash) ...[
-                    Space.gap,
-                    const Divider(),
-                    Row(
+        for (final v in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: OutlinedButton(
+              key: ValueKey(v.id),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: v == current
+                    ? theme.colorScheme.secondaryContainer
+                    : theme.colorScheme.surface,
+                foregroundColor: v == current
+                    ? theme.colorScheme.onSecondaryContainer
+                    : theme.colorScheme.onSurface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding: const EdgeInsets.all(12),
+              ),
+              onPressed: () => tryOn(v),
+              child: Row(
+                children: [
+                  _Sample(v, p.outfit.preview(v)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.workspace_premium,
-                          color: Color(0xffbf8210),
+                        Text(v.copy(s).$1, style: theme.textTheme.titleMedium),
+                        Text(v.copy(s).$2),
+                        Text('${v.collection.label(s)} · ${labels[v.slot]}'),
+                        Row(
+                          children: [
+                            Icon(
+                              !v.owned(p.rewards)
+                                  ? Icons.lock_outline
+                                  : p.outfit.at(v.slot) == v
+                                  ? Icons.check_circle
+                                  : Icons.checkroom,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(child: Text(status(v))),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${s.goldSash} · $goldState',
-                            style: t.textTheme.titleMedium,
-                          ),
-                        ),
+                        if (!v.owned(p.rewards)) Text(v.requires!.criterion(s)),
+                        if (v == current) Text(s.previewItem),
                       ],
                     ),
-                    if (!unlocked) Text(s.goldHint),
-                    OutlinedButton.icon(
-                      key: ValueKey(Variant.sofiaGold.id),
-                      onPressed: unlocked && !gold
-                          ? () => preferences.equip(Variant.sofiaGold)
-                          : null,
-                      icon: Icon(
-                        gold
-                            ? Icons.check_circle
-                            : unlocked
-                            ? Icons.checkroom
-                            : Icons.lock_outline,
-                      ),
-                      label: Text(
-                        gold
-                            ? s.equipped
-                            : unlocked
-                            ? s.goldEquip
-                            : s.goldLocked,
-                      ),
-                    ),
-                  ],
+                  ),
                 ],
-                ListenableBuilder(
-                  listenable: controller,
-                  builder: (_, child) => controller.offline
-                      ? Text(s.capHint)
-                      : const SizedBox.shrink(),
-                ),
-              ],
+              ),
             ),
           ),
+        ExpansionTile(
+          title: Text(s.playground),
+          tilePadding: EdgeInsets.zero,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final e in {
+                  Pose.wave: s.waveAction,
+                  Pose.happy: s.happyAction,
+                  Pose.encourage: s.encourageAction,
+                  Pose.thinking: s.thinkAction,
+                  Pose.idle: s.resetAction,
+                }.entries)
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () => widget.controller.react(e.key),
+                    child: Text(e.value),
+                  ),
+              ],
+            ),
+          ],
         ),
-        Planned(Icons.checkroom, s.wardrobe),
       ],
     );
     return LayoutBuilder(
@@ -240,13 +301,105 @@ class Kuker extends StatelessWidget {
               children: [
                 Expanded(flex: 4, child: preview),
                 const SizedBox(width: 16),
-                Expanded(flex: 5, child: actions),
+                Expanded(flex: 5, child: catalog),
               ],
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [preview, Space.gap, actions],
+              children: [preview, Space.gap, catalog],
             ),
+    );
+  }
+}
+
+class _Filters<T extends Enum> extends StatelessWidget {
+  const _Filters(this.title, this.selected, this.options, this.onSelect);
+  final String title;
+  final T? selected;
+  final Map<T, String> options;
+  final ValueChanged<T?> onSelect;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Space.gap,
+      Text(title, style: Theme.of(context).textTheme.titleMedium),
+      Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        children: [
+          for (final value in <T?>[null, ...options.keys])
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                backgroundColor: selected == value
+                    ? Theme.of(context).colorScheme.primaryContainer
+                    : null,
+                foregroundColor: selected == value
+                    ? Theme.of(context).colorScheme.onPrimaryContainer
+                    : null,
+              ),
+              onPressed: () => onSelect(value),
+              child: Semantics(
+                selected: selected == value,
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4,
+                  children: [
+                    if (selected == value) const Icon(Icons.check, size: 18),
+                    Text(
+                      options[value] ?? AppLocalizations.of(context)!.allItems,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    ],
+  );
+}
+
+class _Sample extends StatelessWidget {
+  const _Sample(this.item, this.outfit);
+  final Variant item;
+  final Outfit outfit;
+  @override
+  Widget build(BuildContext context) {
+    if (item.slot == Slot.head && item != Variant.none) {
+      return CustomPaint(
+        size: const Size(52, 48),
+        painter: HeadwearSample(outfit),
+      );
+    }
+    if (item == Variant.none) return const Icon(Icons.block, size: 40);
+    final color = switch (item) {
+      Variant.cream => 0xfffff8dd,
+      Variant.cocoa => 0xffc98453,
+      Variant.red => 0xffc43637,
+      Variant.teal => 0xff167d79,
+      Variant.sofiaGold => 0xffffbf38,
+      Variant.spring => 0xffbf2140,
+      _ => 0,
+    };
+    return Container(
+      width: 44,
+      height: 36,
+      decoration: BoxDecoration(
+        color: Color(color),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        borderRadius: BorderRadius.circular(item.slot == Slot.fur ? 24 : 8),
+      ),
+      child: item.slot == Slot.sash
+          ? Icon(
+              item == Variant.spring ? Icons.waves : Icons.diamond_outlined,
+              color: item == Variant.sofiaGold ? Colors.brown : Colors.white,
+            )
+          : null,
     );
   }
 }

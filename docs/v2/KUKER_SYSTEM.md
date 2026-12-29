@@ -21,3 +21,10 @@ The Kuker must visibly enter sleeping mode when the application is offline, incl
 
 ## KUK-002 wardrobe prototype boundary
 See [KUK-002](tasks/KUK-002.md). Preserve all existing starter IDs and the earned Sofia golden sash. Use a reusable catalog with collection, slot, rig compatibility, provenance and acquisition rules. Previewing a locked item never grants ownership; applying a selection requires authorization. The live sleeping cap always takes precedence over headwear during offline preview; a separate item thumbnail can show hidden headwear. Only the applied outfit persists. At most two original provisional seasonal samples (spring/Baba Marta inspired and winter) are free year-round; no seasonal expiry, purchase or final art commitment. The catalog is a local prototype, not an entitlement service.
+
+### Catalog v1 and try-on
+The immutable Variant entries in app/lib/catalog.dart double as renderer keys for rig 1. Each has a stable storage ID, slot, collection and optional required achievement. A missing requirement means free. Exhaustive switches map names and descriptions to EN/ES ARBs. Collection and slot filters intersect. Starter, Sofia Explorer and Seasons are browsing groups only.
+
+All items use original app vector drawing code. The provisional sash.baba_marta uses red diagonal threads on ivory, inspired by Baba Marta. The head.winter sample uses a blue wool shape, light band and pompom. Both are available year-round. No claim of historical accuracy. The static headwear thumbnail uses the same drawing routine as the live rig. The temporary sleeping cap has no catalog entry.
+
+Select one item to see it on the saved outfit. Choosing another replaces that candidate. Filters leave the candidate intact. Cancel or leave the page to discard it. Apply changes only that slot after checking rig compatibility and ownership. Offline, the live cap hides both saved and candidate hats. Reconnection reveals the current preview or the saved hat.

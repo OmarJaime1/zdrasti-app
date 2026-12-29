@@ -49,6 +49,24 @@ class KukerArt extends StatelessWidget {
   }
 }
 
+/// Static swatch, independent of the live companion's temporary cap.
+class HeadwearSample extends CustomPainter {
+  HeadwearSample(this.outfit);
+  final Outfit outfit;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(size.width / 2, size.height * .8);
+    canvas.scale(size.width / 110);
+    (_Painter(Pose.idle, outfit, false, 0)..c = canvas).headwear();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(HeadwearSample oldDelegate) =>
+      oldDelegate.outfit != outfit;
+}
+
 class _Painter extends CustomPainter {
   _Painter(this.pose, this.outfit, this.cap, this.phase);
   final Pose pose;
@@ -68,6 +86,8 @@ class _Painter extends CustomPainter {
       outfit.fur == Variant.cream ? white : const Color(0xffc98453);
   Color get sash => outfit.sash == Variant.sofiaGold
       ? gold
+      : outfit.sash == Variant.spring
+      ? white
       : outfit.sash == Variant.red
       ? const Color(0xffc43637)
       : const Color(0xff167d79);
@@ -161,6 +181,19 @@ class _Painter extends CustomPainter {
     );
     for (int i = -3; i <= 3; i++) {
       final x = 130 + i * 16.0, y = 191 - i * i * .6;
+      if (outfit.sash == Variant.spring) {
+        draw(
+          Path()
+            ..moveTo(x - 3, y - 8)
+            ..relativeLineTo(8, 0)
+            ..relativeLineTo(-6, 15)
+            ..relativeLineTo(-8, 0)
+            ..close(),
+          const Color(0xffbf2140),
+          0,
+        );
+        continue;
+      }
       draw(
         Path()
           ..moveTo(x, y - 5)
@@ -351,6 +384,24 @@ class _Painter extends CustomPainter {
         white,
       );
       spark(4, -25);
+    } else if (outfit.head == Variant.winter) {
+      oval(0, -43, 12, 11, white);
+      draw(
+        Path()
+          ..moveTo(-44, 0)
+          ..cubicTo(-44, -57, 44, -57, 44, 0)
+          ..close(),
+        const Color(0xff326b98),
+      );
+      draw(
+        Path()..addRRect(
+          RRect.fromLTRBR(-47, -12, 47, 6, const Radius.circular(7)),
+        ),
+        const Color(0xffa6e4ed),
+      );
+      for (int i = -3; i <= 3; i++) {
+        oval(i * 11, -3, 2, 5, white, 0);
+      }
     } else if (outfit.head == Variant.hat) {
       draw(
         Path()
