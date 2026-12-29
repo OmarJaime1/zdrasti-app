@@ -6,6 +6,8 @@ import 'preferences.dart';
 import 'sofia.dart';
 import 'learning.dart';
 import 'theme.dart';
+import 'rewards.dart';
+import 'reward_widgets.dart';
 
 class Adventure extends StatefulWidget {
   const Adventure({
@@ -14,11 +16,15 @@ class Adventure extends StatefulWidget {
     required this.navigate,
     required this.onLesson,
     required this.offline,
+    required this.gain,
+    required this.dismissGain,
   });
   final Preferences preferences;
   final ValueChanged<Region> navigate;
   final ValueChanged<Stop>? onLesson;
   final bool offline;
+  final RewardGain? gain;
+  final VoidCallback dismissGain;
   @override
   State<Adventure> createState() => _AdventureState();
 }
@@ -30,6 +36,7 @@ class _AdventureState extends State<Adventure> {
   Preferences get p => widget.preferences;
 
   void select(Stop node, {bool snap = false}) {
+    if (widget.gain != null) widget.dismissGain();
     if (snap) jump++;
     p.update(() => p.progress = p.progress.select(node));
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -64,6 +71,7 @@ class _AdventureState extends State<Adventure> {
       ),
     );
     if (mounted && confirmed == true) {
+      widget.dismissGain();
       list = false;
       jump++;
       p.update(() {
@@ -192,6 +200,9 @@ class _AdventureState extends State<Adventure> {
       children: [
         if (widget.onLesson == null) Text(s.packMissing),
         if (p.legacyDemo != null && progress.done.isEmpty) Text(s.archived),
+        RewardTotals(p.rewards),
+        if (widget.gain case final gain?)
+          RewardNotice(gain, widget.dismissGain),
         if (progress.finished)
           Card(
             color: t.colorScheme.primaryContainer,

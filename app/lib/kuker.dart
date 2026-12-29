@@ -99,6 +99,13 @@ class Kuker extends StatelessWidget {
       Variant.none: s.bareHead,
       Variant.hat: s.greenHat,
     };
+    final gold = outfit.sash == Variant.sofiaGold;
+    final unlocked = preferences.rewards.ownsGold;
+    final goldState = gold
+        ? s.equipped
+        : unlocked
+        ? s.unlocked
+        : s.goldLocked;
     final controls = {
       Pose.wave: s.waveAction,
       Pose.happy: s.happyAction,
@@ -168,14 +175,50 @@ class Kuker extends StatelessWidget {
                           showCheckmark: true,
                           label: Text(item.value),
                           selected: outfit.at(entry.key) == item.key,
-                          onSelected: (_) => preferences.update(
-                            () => preferences.outfit = preferences.outfit.equip(
-                              item.key,
-                            ),
-                          ),
+                          onSelected: (_) => preferences.equip(item.key),
                         ),
                     ],
                   ),
+                  if (entry.key == Slot.sash) ...[
+                    Space.gap,
+                    const Divider(),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.workspace_premium,
+                          color: Color(0xffbf8210),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${s.goldSash} · $goldState',
+                            style: t.textTheme.titleMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!unlocked) Text(s.goldHint),
+                    OutlinedButton.icon(
+                      key: ValueKey(Variant.sofiaGold.id),
+                      onPressed: unlocked && !gold
+                          ? () => preferences.equip(Variant.sofiaGold)
+                          : null,
+                      icon: Icon(
+                        gold
+                            ? Icons.check_circle
+                            : unlocked
+                            ? Icons.checkroom
+                            : Icons.lock_outline,
+                      ),
+                      label: Text(
+                        gold
+                            ? s.equipped
+                            : unlocked
+                            ? s.goldEquip
+                            : s.goldLocked,
+                      ),
+                    ),
+                  ],
                 ],
                 ListenableBuilder(
                   listenable: controller,

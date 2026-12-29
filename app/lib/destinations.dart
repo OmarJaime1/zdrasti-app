@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'reward_widgets.dart';
+import 'rewards.dart';
+import 'map_view.dart';
+import 'map_graph.dart';
 import 'l10n/app_localizations.dart';
 import 'preferences.dart';
 import 'theme.dart';
@@ -139,6 +143,38 @@ class Profile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        group(s.progress, [
+          RewardTotals(p.rewards),
+          Text(s.rewardNote),
+          for (final badge in Achievement.values)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(badge.icon, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${badge.title(s)} · ${p.rewards.achievements.contains(badge) ? s.earned : s.locked}',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      Text(badge.criterion(s)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          const Divider(),
+          Text(
+            s.currentChapter,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text(
+            '${s.draftRoute} · ${p.progress.count}/5\n${s.guardian} · ${p.progress.status(atlas.nodes[guardianId]!).label(s)}',
+          ),
+        ]),
         group(s.languages, [
           options(s.interface, p.ui, languages, (v) => p.ui = v),
           options(
@@ -168,7 +204,6 @@ class Profile extends StatelessWidget {
           volume(s.effects, p.effects, (v) => p.effects = v),
           toggle(s.muteEffects, p.muteEffects, (v) => p.muteEffects = v),
         ]),
-        Planned(Icons.insights, s.progress),
       ],
     );
   }

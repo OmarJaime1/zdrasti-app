@@ -183,12 +183,16 @@ void main() {
       await completeRemaining(t);
       await press('Finish');
       expect(p.progress.done, {helloId, metroId});
+      expect(p.rewards.xp, 40);
+      expect(find.textContaining('+20 XP'), findsOneWidget);
       await press('Replay lesson');
       await press('The metro');
       await press('Check');
       await completeRemaining(t);
       await press('Finish');
       expect(p.progress.done, {helloId, metroId});
+      expect(p.rewards.xp, 40);
+      expect(find.textContaining('+20 XP'), findsNothing);
       await press('Bulgaria');
       await press('Continue');
       expect(p.attempt!.lesson, park);
@@ -209,6 +213,7 @@ void main() {
       await copy.saved;
       final fresh = await Preferences.load(store);
       expect(fresh.progress.done, isEmpty);
+      expect(fresh.rewards.xp, 40);
       expect(fresh.attempt, isNull);
       expect(fresh.progress.region, Region.country);
       expect(fresh.outfit.head, Variant.hat);
