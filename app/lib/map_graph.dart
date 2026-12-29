@@ -2,6 +2,8 @@ import 'dart:ui' show Offset;
 
 import 'learning.dart';
 import 'sofia.dart';
+import 'sofia_ids.dart';
+export 'sofia_ids.dart';
 
 enum Region {
   country('bg'),
@@ -63,12 +65,6 @@ class Stop {
   bool get completable => kind == StopKind.lesson || kind == StopKind.guardian;
 }
 
-const helloId = 'sofia.neighbors',
-    parkId = 'sofia.park',
-    foodId = 'sofia.bakery';
-const metroId = 'sofia.metro',
-    tramId = 'sofia.tram',
-    guardianId = 'sofia.guardian';
 const stops = [
   Stop(
     'world.a1',

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'map_graph.dart';
 import 'sofia.dart';
+import 'rewards.dart';
 import 'demo_pack.dart';
 import 'learning.dart';
 import 'kuker_state.dart';
@@ -29,7 +30,47 @@ class Preferences extends ChangeNotifier {
   MapProgress progress = const MapProgress();
   Attempt? attempt;
   Map? legacyDemo;
-  Outfit outfit = const Outfit();
+  RewardLedger _rewards = const RewardLedger();
+  RewardLedger get rewards => _rewards;
+  Outfit _outfit = const Outfit();
+  Outfit get outfit => _outfit;
+  set outfit(Outfit value) {
+    if (value.sash == Variant.sofiaGold && !rewards.ownsGold) return;
+    _outfit = value;
+  }
+
+  void equip(Variant item) {
+    if (item == Variant.sofiaGold && !rewards.ownsGold) return;
+    update(() => outfit = outfit.equip(item, rewards: rewards));
+  }
+
+  /// One ordered snapshot covers completion, cleared attempt, outfit and XP.
+  RewardGain? finish(Attempt session, Completion result) {
+    final n = stopFor(result.id);
+    if (n == null ||
+        !identical(attempt, session) ||
+        !session.recap ||
+        !identical(session.lesson, result.lesson) ||
+        !identical(byContent[n.content], result.lesson) ||
+        !progress.eligible(n)) {
+      return null;
+    }
+    final before = progress;
+    final after = before.complete(result);
+    final prior = _rewards.reconcile(before.done);
+    final earned = prior.recordFinish(
+      n.id,
+      before: before.done,
+      after: after.done,
+    );
+    update(() {
+      attempt = null;
+      progress = after.select(n);
+      _rewards = earned;
+    });
+    return identical(prior, earned) ? null : RewardGain(prior, earned);
+  }
+
   String ui = 'en', instruction = 'en';
   ThemeMode mode = ThemeMode.system;
   Motion motion = Motion.system;
@@ -67,7 +108,9 @@ class Preferences extends ChangeNotifier {
           }
         }
       }
-      p.outfit = Outfit.restore(data['outfit']);
+      final historical = RewardLedger.restore(data['rewards']);
+      p._rewards = historical.reconcile(p.progress.done);
+      p.outfit = Outfit.restore(data['outfit'], rewards: p.rewards);
       p.ui = data['ui'] == 'es' ? 'es' : 'en';
       p.instruction = data['instruction'] == 'es' ? 'es' : 'en';
       p.mode = ThemeMode.values.firstWhere(
@@ -83,6 +126,10 @@ class Preferences extends ChangeNotifier {
       p.effects = volume(data['effects']);
       p.muteMusic = data['muteMusic'] == true;
       p.muteEffects = data['muteEffects'] == true;
+      if (p.rewards.xp > historical.xp) {
+        // Persist GAME-001 backfill before any future chapter reset. No UI event.
+        p._save();
+      }
     } catch (_) {
       p.storageError = true;
     }
@@ -94,8 +141,14 @@ class Preferences extends ChangeNotifier {
 
   void update(void Function() change) {
     change();
+    _save();
+    notifyListeners();
+  }
+
+  void _save() {
     final snapshot = jsonEncode({
       'map': progress.toJson(),
+      'rewards': rewards.toJson(),
       if (legacyDemo != null) 'legacyDemo': legacyDemo,
       if (attempt != null) 'attempt': attempt!.toJson(),
       'outfit': outfit.toJson(),
@@ -119,6 +172,5 @@ class Preferences extends ChangeNotifier {
         }
       }
     });
-    notifyListeners();
   }
 }

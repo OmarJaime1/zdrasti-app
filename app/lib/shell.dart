@@ -7,6 +7,7 @@ import 'destinations.dart';
 import 'l10n/app_localizations.dart';
 import 'lesson.dart';
 import 'learning.dart';
+import 'rewards.dart';
 import 'sofia.dart';
 import 'preferences.dart';
 import 'theme.dart';
@@ -31,6 +32,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int selected = 0;
+  RewardGain? gain;
 
   final companion = KukerController();
   final scroll = ScrollController();
@@ -62,12 +64,14 @@ class _ShellState extends State<Shell> {
     }
     if (scroll.hasClients) scroll.jumpTo(0);
     setState(() {
+      gain = null;
       selected = page;
     });
   }
 
   void navigate(Region region) {
     final p = widget.preferences;
+    gain = null;
     p.update(() => p.progress = p.progress.go(region));
     if (scroll.hasClients) scroll.jumpTo(0);
   }
@@ -104,6 +108,7 @@ class _ShellState extends State<Shell> {
       );
       if (!mounted || replace != true) return;
     }
+    setState(() => gain = null);
     if (p.attempt?.lesson != target) {
       p.update(() => p.attempt = Attempt(target));
     }
@@ -133,10 +138,7 @@ class _ShellState extends State<Shell> {
         session.recap &&
         identical(result.lesson, target) &&
         result.revision == session.lesson.revision) {
-      p.update(() {
-        p.attempt = null;
-        p.progress = p.progress.complete(result).select(node);
-      });
+      setState(() => gain = p.finish(session, result));
       if (scroll.hasClients) scroll.jumpTo(0);
     }
   }
@@ -159,6 +161,8 @@ class _ShellState extends State<Shell> {
     ];
     final page = switch (selected) {
       0 => Adventure(
+        gain: gain,
+        dismissGain: () => setState(() => gain = null),
         preferences: p,
         navigate: navigate,
         offline: companion.offline,

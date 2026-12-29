@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'rewards.dart';
 import 'package:flutter/foundation.dart';
 
 enum Slot { fur, sash, head }
@@ -8,6 +9,7 @@ enum Variant {
   cocoa(Slot.fur, 'fur.cocoa'),
   red(Slot.sash, 'sash.red'),
   teal(Slot.sash, 'sash.teal'),
+  sofiaGold(Slot.sash, goldSashId),
   none(Slot.head, 'head.none'),
   hat(Slot.head, 'head.hat');
 
@@ -26,20 +28,26 @@ class Outfit {
     Slot.sash => sash,
     Slot.head => head,
   };
-  Outfit equip(Variant v) => switch (v.slot) {
-    Slot.fur => Outfit._(v, sash, head),
-    Slot.sash => Outfit._(fur, v, head),
-    Slot.head => Outfit._(fur, sash, v),
-  };
+  Outfit equip(Variant v, {RewardLedger rewards = const RewardLedger()}) =>
+      v == Variant.sofiaGold && !rewards.ownsGold
+      ? this
+      : switch (v.slot) {
+          Slot.fur => Outfit._(v, sash, head),
+          Slot.sash => Outfit._(fur, v, head),
+          Slot.head => Outfit._(fur, sash, v),
+        };
   Map<String, String> toJson() => {
     for (final slot in Slot.values) slot.name: at(slot).id,
   };
-  static Outfit restore(Object? raw) {
+  static Outfit restore(
+    Object? raw, {
+    RewardLedger rewards = const RewardLedger(),
+  }) {
     var outfit = const Outfit();
     if (raw is Map) {
       for (final v in Variant.values) {
         if (raw[v.slot.name] == v.id) {
-          outfit = outfit.equip(v);
+          outfit = outfit.equip(v, rewards: rewards);
         }
       }
     }

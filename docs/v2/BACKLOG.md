@@ -15,7 +15,7 @@ KUK-001 and MAP-001 can run independently only after shared interfaces and branc
 ## Phase 05 proposed sequence
 | ID | Scope | Dependency | Status |
 |---|---|---|---|
-| REW-001 | First-completion XP, achievements and one earned cosmetic | GAME-001 | Ready |
+| REW-001 | First-completion XP, achievements and one earned cosmetic | GAME-001 | Pending review |
 | KUK-002 | Accessible wardrobe and reusable cosmetic catalog/collections | REW-001 | Proposed |
 | ASM-001 | Reusable guardian assessment design and engine | LRN-001, GAME-001, human review before assessed use | Proposed |
 | ART-001 | Map and mascot visual/animation polish; scope with owner and asset review | GAME-001, KUK-002 | Proposed |

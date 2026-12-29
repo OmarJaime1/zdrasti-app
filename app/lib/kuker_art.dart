@@ -66,7 +66,9 @@ class _Painter extends CustomPainter {
     ..strokeJoin = StrokeJoin.round;
   Color get fur =>
       outfit.fur == Variant.cream ? white : const Color(0xffc98453);
-  Color get sash => outfit.sash == Variant.red
+  Color get sash => outfit.sash == Variant.sofiaGold
+      ? gold
+      : outfit.sash == Variant.red
       ? const Color(0xffc43637)
       : const Color(0xff167d79);
   double get cycle => math.sin(phase * 4 * math.pi);
@@ -166,7 +168,7 @@ class _Painter extends CustomPainter {
           ..relativeLineTo(-5, 5)
           ..relativeLineTo(-5, -5)
           ..close(),
-        white,
+        outfit.sash == Variant.sofiaGold ? brown : white,
         0,
       );
     }

@@ -214,6 +214,11 @@ void main() {
       'sofia.metro': 1,
     });
     before.remove('map');
+    expect(before.remove('rewards')['milestones'], isEmpty);
+    expect(after.remove('rewards')['milestones'], [
+      'sofia.neighbors',
+      'sofia.metro',
+    ]);
     expect(after, before);
     final copy = await Preferences.load(store);
     await t.pumpWidget(Zdrasti(preferences: copy));

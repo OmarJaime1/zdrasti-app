@@ -10,6 +10,7 @@ import 'package:zdrasti_preview/network.dart';
 import 'package:zdrasti_preview/preferences.dart';
 import 'package:zdrasti_preview/sofia.dart';
 import 'chapter_support.dart';
+import 'package:zdrasti_preview/reward_widgets.dart';
 import 'kuker_test.dart' show FakeNetwork, art;
 import 'map_test.dart' show tap, showApp, pin;
 import 'shell_test.dart' show Memory;
@@ -142,6 +143,13 @@ void main() {
         await press(i == 0 ? 'Start lesson' : 'Continue');
         expect(p.attempt!.lesson, l);
         for (final (j, e) in l.items.indexed) {
+          if (i == 0 && j == 0) {
+            await press('Show hint');
+            await press('Ана');
+            await press('Check');
+            expect(p.rewards.xp, 0);
+            await press('Try again');
+          }
           if (e.kind == TaskKind.write) {
             await t.enterText(find.byType(TextField), e.answer.first);
             await t.pumpAndSettle();
@@ -171,15 +179,27 @@ void main() {
           }
           await press(j == l.items.length - 1 ? 'Recap' : 'Next');
         }
+        expect(p.rewards.xp, i * 20);
+        expect(find.byType(RewardNotice), findsNothing);
         expect(p.progress.done.length, i);
         await press('Finish');
         expect(p.progress.done.length, i + 1);
+        expect(p.rewards.xp, i == 5 ? 150 : (i + 1) * 20);
+        expect(find.byType(RewardNotice), findsOneWidget);
+        expect(
+          find.textContaining(i == 5 ? '+50 XP' : '+20 XP'),
+          findsOneWidget,
+        );
       }
+      expect(p.rewards.achievements, hasLength(3));
+      expect(p.outfit.sash, Variant.red);
+      expect(find.textContaining('Sofia Explorer'), findsOneWidget);
       expect(find.textContaining('Bravo!'), findsOneWidget);
       expect(p.progress.status(atlas.nodes['world.a2']!), Availability.planned);
       await p.saved;
       expect((await Preferences.load(store)).progress.finished, isTrue);
       await press('Replay challenge');
+      expect(find.byType(RewardNotice), findsNothing);
       expect(p.attempt!.lesson, guardian);
       expect(p.progress.finished, isTrue);
     },

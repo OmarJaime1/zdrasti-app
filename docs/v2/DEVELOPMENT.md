@@ -222,3 +222,34 @@ Dependency resolution, generation, formatting (29 files, no changes), analysis (
 Completed all 25 exercises in isolated headless Chrome 159.0.8154.113 on Windows. DevTools Protocol network emulation reported offline, HTTP cache disabled and the local server stopped. Each fresh offline navigation recorded 15 service-worker responses, zero server hits and no external or additional fallback font requests. Both partial restores worked. Before guardian Finish only five lessons were saved. Offline reload after Finish showed all six entries, no current attempt and the trophy recap. During replay the sleeping cap gave way to the saved forest hat on reconnection. The failed replacement left the old worker active and the offline route available. Inspected desktop and a 360 × 740 phone viewport. Automated checks also cover 320 × 568 and 1280 × 800 at 200% text, independent languages, reset, migration, switching attempts, keyboard, list/map controls, no A2 unlock and motion.
 
 Changes span sofia.dart, demo_pack.dart, learning.dart, map_graph.dart, map_view.dart, map_terrain.dart, adventure.dart, preferences.dart, shell.dart, both ARBs and chapter, learning, map, shell and Kuker tests. No native device or physical airplane-mode validation, full browser restart, other browsers, full assistive technology or performance audit. Android tooling/device unavailable and iOS requires macOS. Existing same-profile, cache eviction and storage limits apply. Human language and teaching review remains open.
+
+## REW-001 — first-completion rewards, pending owner review
+
+Scope includes rewards.dart and sofia_ids.dart for versioned practice milestones, map_graph.dart for shared IDs, shell.dart and preferences.dart for validated Finish and migration, reward_widgets.dart, adventure.dart, destinations.dart, Kuker controls/state/painter and both ARBs. Test coverage lives in rewards_test.dart plus the chapter, Kuker and map regressions. See DECISIONS for rules and reset behavior. Existing offline packaging and CI include the new Dart sources. No asset downloads or dependency changes.
+
+From app/ in PowerShell with Flutter 3.44.9, Dart 3.12.2 and Node, run the following.
+
+```powershell
+$env:Path = "$HOME\flutter-3.44.9\bin;$env:Path"
+flutter pub get
+flutter gen-l10n
+dart format --output=none --set-exit-if-changed (Get-ChildItem lib -Recurse -Filter *.dart | Where-Object DirectoryName -NotMatch 'l10n').FullName test
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+flutter build web --no-pub
+node tool/package.mjs
+node --check build/web/offline.js
+node --check build/web/offline-worker.js
+node tool/serve.mjs
+```
+
+Dependency resolution, generation, 33 handwritten files with no formatting changes, clean analysis, all 60 tests, the release web build, Wasm dry run, 28-resource packaging and JS checks passed. Tests include current and archived migrations, invalid and stale data, interrupted practice, blocked writes, repeated outcomes and all six re-finishes after reset. Widget tests cover Spanish and English, keyboard, semantics, winter, dark and light appearance, reduced motion, and 320 × 568 and 1280 × 800 at 200% text.
+
+### Chrome verification
+
+1. Prepare http://127.0.0.1:8732/ online in a fresh Chrome profile. Select the forest hat. Disable HTTP caching and networking in DevTools, stop the server, close the tab, then navigate in another tab with offline emulation enabled first. Use the same origin and profile throughout.
+2. Open greetings, use a hint, retry a wrong answer and check the recap before Finish. The first Finish displayed +20 XP and First Steps. Reopening offline had no duplicate notice. A complete replay left the same single milestone. Reopen midway through metro matching and resume the selected first pair.
+3. Finish the remaining lessons and guardian following the GAME-001 walkthrough. The third distinct lesson showed 60 XP and Finding Your Feet. The guardian showed +50 XP, 150 total, Sofia Explorer and the golden sash unlock. The red sash remained selected until Equip sash was pressed.
+4. Equip gold while offline and reopen. Check the cap over the saved forest hat. Confirm reset and inspect Profile. The current chapter showed zero of five with a locked guardian, alongside 150 XP and all three achievements. Reopen offline and finish greetings again. No additional reward appeared. Restart the server and reconnect. The Kuker woke with the saved hat and golden sash. Inspect the Spanish Profile at phone width.
+
+The complete 25-exercise journey used an isolated Windows headless Chrome 159.0.8154.113 profile with DevTools Protocol network disabled and no seeded progress. Inspected fresh offline targets returned 15 worker responses and zero server hits. No external runtime or fallback font requests were observed. Checked desktop and 360 × 740 phone viewport. Automated tests exercised prior GAME-001 snapshots separately. Native SDK/device builds, physical airplane mode, other browsers, OS restart, full screen-reader usability and performance remain unverified. Local storage can be blocked, cleared or overwritten from another tab. Human curriculum review is still pending. Follow-up is owner playtesting of feedback, names and the golden sash.
