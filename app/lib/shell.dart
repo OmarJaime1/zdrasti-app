@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'adventure.dart';
+import 'assessment_page.dart';
 import 'map_graph.dart';
 import 'kuker.dart';
 import 'kuker_state.dart';
@@ -74,6 +75,28 @@ class _ShellState extends State<Shell> {
     gain = null;
     p.update(() => p.progress = p.progress.go(region));
     if (scroll.hasClients) scroll.jumpTo(0);
+  }
+
+  Future<void> openCheck(bool review) async {
+    final p = widget.preferences;
+    if (!p.canAssess ||
+        !DemoPack.supports(widget.pack, p.instruction) ||
+        (review && p.latest == null)) {
+      return;
+    }
+    if (!review) p.beginAssessment();
+    setState(() => gain = null);
+    final lesson = await Navigator.of(context).push<String>(
+      PageRouteBuilder(
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (_, _, _) =>
+            AssessmentPage(preferences: p, network: monitor, review: review),
+      ),
+    );
+    if (!mounted || lesson == null) return;
+    final node = stopFor(lesson);
+    if (node != null) await openLesson(node);
   }
 
   Future<void> openLesson(Stop node) async {
@@ -162,6 +185,7 @@ class _ShellState extends State<Shell> {
     final page = switch (selected) {
       0 => Adventure(
         gain: gain,
+        onCheck: openCheck,
         dismissGain: () => setState(() => gain = null),
         preferences: p,
         navigate: navigate,

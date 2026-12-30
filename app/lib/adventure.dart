@@ -15,6 +15,7 @@ class Adventure extends StatefulWidget {
     required this.preferences,
     required this.navigate,
     required this.onLesson,
+    required this.onCheck,
     required this.offline,
     required this.gain,
     required this.dismissGain,
@@ -22,6 +23,7 @@ class Adventure extends StatefulWidget {
   final Preferences preferences;
   final ValueChanged<Region> navigate;
   final ValueChanged<Stop>? onLesson;
+  final ValueChanged<bool> onCheck;
   final bool offline;
   final RewardGain? gain;
   final VoidCallback dismissGain;
@@ -77,6 +79,8 @@ class _AdventureState extends State<Adventure> {
       p.update(() {
         p.progress = const MapProgress();
         p.attempt = null;
+        p.assessment = null;
+        p.latest = null;
       });
       Scrollable.ensureVisible(context, alignment: 0);
     }
@@ -164,6 +168,30 @@ class _AdventureState extends State<Adventure> {
                     : activate,
                 child: Text(action),
               ),
+              if (node.kind == StopKind.guardian &&
+                  p.canAssess &&
+                  widget.onLesson != null) ...[
+                const Divider(height: 32),
+                Text(s.noCredit),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                  ),
+                  onPressed: () => widget.onCheck(false),
+                  child: Text(
+                    p.assessment != null
+                        ? s.resumeCheck
+                        : p.latest != null
+                        ? s.tryForm
+                        : s.startCheck,
+                  ),
+                ),
+                if (p.latest != null)
+                  TextButton(
+                    onPressed: () => widget.onCheck(true),
+                    child: Text(s.lastCheck),
+                  ),
+              ],
             ],
           ],
         ),
