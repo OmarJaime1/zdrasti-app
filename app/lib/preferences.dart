@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'assessment.dart';
+import 'sofia_assessment.dart';
 import 'map_graph.dart';
 import 'sofia.dart';
 import 'rewards.dart';
@@ -29,6 +31,33 @@ class Preferences extends ChangeNotifier {
   final PreferenceStore store;
   MapProgress progress = const MapProgress();
   Attempt? attempt;
+  AssessmentAttempt? assessment;
+  AssessmentResult? latest;
+  bool get canAssess => sofiaCheck.lessons.every(
+    (l) => progress.done.contains(stopFor(l.id)?.id),
+  );
+
+  void beginAssessment() {
+    if (canAssess && assessment == null) {
+      update(() => assessment = AssessmentAttempt(sofiaCheck));
+    }
+  }
+
+  bool finishAssessment(AssessmentAttempt session) {
+    if (!canAssess ||
+        !identical(session, assessment) ||
+        !identical(session.definition, sofiaCheck)) {
+      return false;
+    }
+    final result = session.finish();
+    if (result == null) return false;
+    update(() {
+      assessment = null;
+      latest = result;
+    });
+    return true;
+  }
+
   Map? legacyDemo;
   RewardLedger _rewards = const RewardLedger();
   RewardLedger get rewards => _rewards;
@@ -112,6 +141,16 @@ class Preferences extends ChangeNotifier {
           }
         }
       }
+      if (p.canAssess) {
+        p.assessment = AssessmentAttempt.restore(
+          sofiaCheck,
+          data['assessment'],
+        );
+        p.latest = AssessmentResult.restore(
+          sofiaCheck,
+          data['latestAssessment'],
+        );
+      }
       final historical = RewardLedger.restore(data['rewards']);
       p._rewards = historical.reconcile(p.progress.done);
       p.outfit = Outfit.restore(data['outfit'], rewards: p.rewards);
@@ -155,6 +194,8 @@ class Preferences extends ChangeNotifier {
       'rewards': rewards.toJson(),
       if (legacyDemo != null) 'legacyDemo': legacyDemo,
       if (attempt != null) 'attempt': attempt!.toJson(),
+      if (assessment != null) 'assessment': assessment!.toJson(),
+      if (latest != null) 'latestAssessment': latest!.toJson(),
       'outfit': outfit.toJson(),
       'ui': ui,
       'instruction': instruction,

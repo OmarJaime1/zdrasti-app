@@ -17,8 +17,8 @@ KUK-001 and MAP-001 can run independently only after shared interfaces and branc
 |---|---|---|---|
 | REW-001 | First-completion XP, achievements and one earned cosmetic | GAME-001 | Complete (PR #8 merged) |
 | KUK-002 | Accessible wardrobe and reusable cosmetic catalog/collections | REW-001 | Complete (PR #9 merged) |
-| ASM-001 | Independent guardian assessment prototype, delayed feedback and objective revision | LRN-001, GAME-001, REW-001, KUK-002; human review before assessed use | Ready |
+| ASM-001 | Independent guardian assessment prototype, delayed feedback and objective revision | LRN-001, GAME-001, REW-001, KUK-002; human review before assessed use | Pending review |
 | ART-001 | Map and mascot visual/animation polish; scope with owner and asset review | GAME-001, KUK-002 | Proposed |
 | AUD-001 | Instructional Bulgarian audio and independent music/effects; provenance and review | LRN-001, content/asset review | Proposed |
 
-Sequence after REW-001 may change based on playtesting and review. No deadlines or full application completion percentage. Human curriculum review can proceed separately. REW-001 and KUK-002 are complete. ASM-001 is ready as an internal draft engineering assignment; remaining entries need their own specifications.
+Sequence after REW-001 may change based on playtesting and review. No deadlines or full application completion percentage. Human curriculum review can proceed separately. REW-001 and KUK-002 are complete. ASM-001 is pending owner review as an internal draft; remaining entries need their own specifications.

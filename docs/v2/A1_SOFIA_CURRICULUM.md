@@ -46,3 +46,17 @@ The guardian revisits greetings, location, directions, a ticket and a drink in t
 
 ## ASM-001 boundary
 See [ASM-001](tasks/ASM-001.md). Add one distinct optional draft independent-practice check after the five lessons, without replacing guided guardian or its existing rewards. Proposed form: ten items, two per objective, one point each; practice target 8/10 with at least one correct per objective. Delayed feedback and targeted review; no timer, negative points, XP, mastery or certificate. This threshold is an engineering/playtesting choice, not validated standard-setting. Retakes on the same form do not prove delayed retention. Record assessment ID/revision, item-objective mapping and actual review status; human language/pedagogy review and validation remain mandatory before assessed use or publication.
+
+### ASM-001 internal review inventory
+
+Assessment sofia.independent, form sofia.walk, revision 1. Original compiled draft prompts in app/lib/sofia_assessment.dart using the existing Sofia vocabulary and exercise builders. Item IDs are scoped to this form revision. Every row awaits native Bulgarian, English and Spanish language review and pedagogical review.
+
+| Objective | First item | Second item | Review |
+|---|---|---|---|
+| a1.sofia.greet | 1 counter · polite choice | 6 introduce · order | Pending |
+| a1.sofia.where | 2 station · Cyrillic recall | 7 opening · choice | Pending |
+| a1.sofia.directions | 3 crossing · choice | 8 turn · Cyrillic recall | Pending |
+| a1.sofia.transport | 4 fare · order | 9 signs · match | Pending |
+| a1.sofia.food | 5 drink · choice | 10 snack · order | Pending |
+
+Review register, task equivalence, answer alternatives, spelling, plausible distractors and the explanations in each language. The station item accepts the taught question with or without the polite opening and optional final question mark. The direction item asks for one unpunctuated word. Case and whitespace follow the existing conservative normalization. Revisit item independence and the proposed target before assessed use. Retaking this fixed text form cannot establish retention, oral competence or a CEFR level.
