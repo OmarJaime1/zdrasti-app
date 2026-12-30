@@ -263,7 +263,7 @@ Scope and acceptance evidence for [KUK-002](tasks/KUK-002.md). See KUKER_SYSTEM.
 - For earned coverage only, replace the isolated test attempt with map v2 progress for all six Sofia stops at revision 1. Leave the ledger empty for normal reconciliation. Reopen offline, apply unlocked gold, reset chapter, cold reopen. Confirmed 0/5 with 150 XP, 3/3 achievements, equipped gold and winter hat. Desktop and 360x740 phone viewport inspected. Final sampled offline loads had 15 service-worker responses, zero server hits and no external or fallback-font requests.
 - Local storage can be blocked or cleared. No server authority or cross-device guarantees. Chrome network emulation with stopped origin does not cover physical radio changes. Other browsers, native builds/devices, full assistive technology audit and final cultural/art review remain outstanding. Screenshots and harness are local build artifacts. No deployment.
 
-## ASM-001 — independent practice pending owner review
+## ASM-001 — merged independent practice prototype
 
 Scope and verification for [ASM-001](tasks/ASM-001.md). Open the Sofia guardian after five lessons and choose Start optional check. The guided guardian remains available. See DECISIONS.md for snapshot, reset and scoring policy and A1_SOFIA_CURRICULUM.md for the sofia.independent / sofia.walk revision 1 inventory. Native language, translation and pedagogical review remain pending.
 
