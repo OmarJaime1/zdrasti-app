@@ -75,3 +75,23 @@ Owner playback feedback: the three revision-one synthetic speech samples are uns
 
 ## STD-001 boundary
 See [STD-001](tasks/STD-001.md). Owner requests approachable Cyrillic learning for Latin-script readers, including deceptive glyphs and sound equivalents. Teach all 30 letters, distinguishing official transliteration from pronunciation, with localized EN/ES explanations, letterform comparisons, practical signs and short recognition practice. Reuse the Sofia vocabulary for a small offline word/phrase catalog. Latin aid is optional, never a substitute for Cyrillic recall. No use of rejected synthetic audio as new pronunciation instruction. All new material remains draft pending native Bulgarian, EN/ES and pedagogical review.
+
+### STD-001 revision 1 review inventory
+
+All material below is an original internal draft based on the five Sofia objectives. Native Bulgarian, pedagogy, EN/ES localization and typography reviews are **pending for every item**, including distractors, usage, sound cues and example meanings. No approved recordings. The authoritative strings are in [study_catalog.dart](../../app/lib/study_catalog.dart). Guided and assessment revisions remain unchanged.
+
+Each ID is `letter.` plus the lowercase hexadecimal uppercase Unicode value. Each item includes case recognition and an example. Familiar АКМОТ, deceptive ВНРСУХ, remaining discoveries БГДЕЖЗИЙЛПФЦЧШЩЪЬЮЯ. Sketches cover т, и and п. Check both the print and handwritten variants.
+
+А · автобус / Б · билет / В · вода / Г · гара / Д · ден / Е · метро / Ж · жена / З · зала / И · име / Й · трамвай / К · кафе / Л · ляво / М · моля / Н · наляво / О · осем / П · парк / Р · река / С · спирка / Т · такси / У · улица / Ф · фурна / Х · хляб / Ц · цена / Ч · чай / Ш · шоколад / Щ · поща / Ъ · къде / Ь · шофьор / Ю · юг / Я · ябълка
+
+Shared card, phrase and recall inventory with ID suffixes after `sofia.`
+
+- greetings — hello (Здравейте!), friend (Здрасти!), name (Казвам се Мира.)
+- places — where (къде), location (Къде е метрото?), left (наляво), right (надясно), straight (направо), here (тук), park (парк)
+- transport — metro (метро), stop (спирка), tram (трамвай), ticket (билет), one (Един билет, моля.)
+- food — pastry (баница), banitsa (Една баница, моля.), water (вода), drink (Вода, моля.), price (Колко струва?)
+- polite — excuse (Извинете!), please (моля), thanks (Благодаря!), politemetro (Извинете, къде е метрото?)
+
+Sign rounds reuse metro, stop, pastry and water. Review recognition, case matching and lookalike prompts in [study_practice.dart](../../app/lib/study_practice.dart). No new evidence of mastery is inferred.
+
+References include [BERON alphabet](https://beron.mon.bg/rechnik/15), [Medical University Sofia letter names](https://deos.mu-sofia.bg/sector_bulgarian_programs/materiali/grammar/2%20Bulg%20alphabet%20exercice%201.pdf#page=2), [Transliteration Act, articles 4–6](https://www.mvr.bg/upload/17982/закон-за-транслитерацията.pdf) for Latin spelling and [Bulgarian Cyrillic forms](https://bulgarianalphabet.com/bulgarian-cyrillic/) for shape variation. Latin spellings help decode signs. Approximate pronunciation guidance is separate and needs human review.

@@ -98,3 +98,11 @@ A shell-owned controller creates a disposable player per request and checks owne
 
 ## STD-001 — Latin-script bridge (owner direction)
 Owner wants fun, useful alphabet learning with Latin equivalents and attention to misleading letterforms (including Bulgarian-style т resembling Latin m and Ц). Implement official transliteration separately from localized approximate sound explanations. Correct examples: Ц represents t+s; Cyrillic м is m, while some Bulgarian-style glyphs for т look like Latin m. Do not conflate script spelling and pronunciation, use Russian-specific mappings or require final art/audio. Grouping, practice mechanics and catalog size are provisional proposals for playtesting. Keep Cyrillic primary; retain optional transliteration as a scaffold. See STD-001 and AUD-002 release gate.
+
+### STD-001 implementation
+
+Study ships as immutable Dart data inside the integrity-checked release. Both word views use the same entries. Alphabet examples support forward transliteration only. No reverse mapping of ambiguous spellings. Latin help starts off and can be removed at any time. Explicit lookalike quizzes use unique mappings. Other practice stays in Cyrillic until learners choose an answer.
+
+Study reuses the exercise evaluator and tap controls without creating lesson or guardian attempts. Checking a letter round records exposure even on a miss. The optional study record in the existing local snapshot stores a Boolean and up to 30 unique known IDs for the current teaching revision. A stale revision drops coverage and retains valid spelling preference. Chapter reset leaves both intact. Searches, open cards and partial quizzes are temporary. No scheduling, rewards or course gates.
+
+Keep the existing audio demo isolated from new entries. Future reviewed clips can be associated by stable Study ID under AUD-002. There is no new media, dependency, remote typeface or worker exception. Original three-line shape illustrations supplement device-dependent glyphs.

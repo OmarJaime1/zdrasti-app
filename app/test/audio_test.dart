@@ -238,6 +238,7 @@ void main() {
           t,
           width < 800 ? find.byTooltip('Study') : find.text('Study').first,
         );
+        await hit(t, find.text('Listening demo'));
         final label = find.text('Listen in Bulgarian');
         await t.ensureVisible(label);
         Focus.of(t.element(label)).requestFocus();

@@ -27,26 +27,6 @@ class Planned extends StatelessWidget {
   );
 }
 
-class Study extends StatelessWidget {
-  const Study({super.key, required this.audio});
-  final AudioController audio;
-  @override
-  Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(s.free),
-        ListeningPractice(audio),
-        Planned(Icons.chat_bubble_outline, s.phrases),
-        Planned(Icons.translate, s.alphabet),
-        Planned(Icons.auto_stories_outlined, s.grammar),
-        Planned(Icons.history, s.review),
-      ],
-    );
-  }
-}
-
 class Teacher extends StatelessWidget {
   const Teacher({super.key, required this.onStudy});
   final VoidCallback onStudy;

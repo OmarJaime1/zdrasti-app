@@ -8,6 +8,7 @@ import 'map_graph.dart';
 import 'kuker.dart';
 import 'kuker_state.dart';
 import 'destinations.dart';
+import 'study.dart';
 import 'l10n/app_localizations.dart';
 import 'lesson.dart';
 import 'learning.dart';
@@ -44,6 +45,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   int selected = 0;
+  StudySection section = StudySection.home;
+  void openStudy(StudySection next) {
+    audio.stop(Channel.speech);
+    if (scroll.hasClients) scroll.jumpTo(0);
+    setState(() => section = next);
+  }
+
   RewardGain? gain;
 
   final companion = KukerController();
@@ -85,6 +93,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     setState(() {
       gain = null;
       selected = page;
+      section = StudySection.home;
     });
   }
 
@@ -218,7 +227,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             ? openLesson
             : null,
       ),
-      1 => Study(audio: audio),
+      1 => Study(audio: audio, section: section, open: openStudy),
       2 => Teacher(onStudy: () => change(1)),
       3 => Kuker(preferences: p, controller: companion),
       _ => Profile(p: p, audio: audio),
@@ -227,7 +236,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       canPop: selected == 0 && p.progress.region == Region.country,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (selected != 0) {
+        if (selected == 1 && section != StudySection.home) {
+          openStudy(StudySection.home);
+        } else if (selected != 0) {
           change(0);
         } else if (p.progress.region != Region.country) {
           navigate(
