@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'adventure.dart';
+import 'audio_backend.dart';
+import 'audio_controller.dart';
+import 'audio_catalog.dart';
 import 'assessment_page.dart';
 import 'map_graph.dart';
 import 'kuker.dart';
@@ -21,17 +24,25 @@ class Shell extends StatefulWidget {
     required this.preferences,
     this.network,
     this.readiness,
+    this.createPlayer = BundledPlayer.new,
     this.pack = DemoPack.manifest,
   });
   final NetworkSource? network;
   final Future<bool?>? readiness;
+  final ClipPlayer Function() createPlayer;
   final Object? pack;
   final Preferences preferences;
   @override
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with WidgetsBindingObserver {
+  late final AudioController audio;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) audio.stopAll();
+  }
+
   int selected = 0;
   RewardGain? gain;
 
@@ -42,6 +53,9 @@ class _ShellState extends State<Shell> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    audio = AudioController(widget.preferences, create: widget.createPlayer);
+    AudioCatalog.validate(ClipId.values, byContent);
     monitor = widget.network == null ? null : NetworkMonitor(widget.network!);
     monitor?.addListener(_changed);
   }
@@ -53,6 +67,8 @@ class _ShellState extends State<Shell> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    audio.dispose();
     monitor?.dispose();
     companion.dispose();
     scroll.dispose();
@@ -60,6 +76,8 @@ class _ShellState extends State<Shell> {
   }
 
   void change(int page) {
+    audio.stop(Channel.speech);
+    audio.stop(Channel.effects);
     if (selected == 3 && page != 3) {
       companion.react(Pose.idle);
     }
@@ -84,6 +102,7 @@ class _ShellState extends State<Shell> {
         (review && p.latest == null)) {
       return;
     }
+    audio.stopAll();
     if (!review) p.beginAssessment();
     setState(() => gain = null);
     final lesson = await Navigator.of(context).push<String>(
@@ -145,6 +164,7 @@ class _ShellState extends State<Shell> {
             ? Duration.zero
             : const Duration(milliseconds: 150),
         pageBuilder: (_, animation, secondary) => Lesson(
+          audio: audio,
           session: session,
           preferences: p,
           outfit: widget.preferences.outfit,
@@ -155,6 +175,10 @@ class _ShellState extends State<Shell> {
             FadeTransition(opacity: animation, child: child),
       ),
     );
+    if (mounted) {
+      audio.stop(Channel.speech);
+      audio.stop(Channel.effects);
+    }
     if (mounted &&
         result != null &&
         identical(p.attempt, session) &&
@@ -194,10 +218,10 @@ class _ShellState extends State<Shell> {
             ? openLesson
             : null,
       ),
-      1 => const Study(),
+      1 => Study(audio: audio),
       2 => Teacher(onStudy: () => change(1)),
       3 => Kuker(preferences: p, controller: companion),
-      _ => Profile(p: p),
+      _ => Profile(p: p, audio: audio),
     };
     return PopScope(
       canPop: selected == 0 && p.progress.region == Region.country,

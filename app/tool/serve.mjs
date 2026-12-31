@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const mime = {'.js':'text/javascript','.wasm':'application/wasm','.html':'text/html',
+const mime = {'.wav':'audio/wav','.js':'text/javascript','.wasm':'application/wasm','.html':'text/html',
   '.json':'application/json','.png':'image/png','.ttf':'font/ttf','.otf':'font/otf'};
 
 export function server(transform = (_, bytes) => bytes) {

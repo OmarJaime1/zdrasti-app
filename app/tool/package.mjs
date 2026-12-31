@@ -35,7 +35,25 @@ if (!read(index).includes(marker) || !read(path('flutter_bootstrap.js')).include
   throw Error('Unexpected Flutter output');
 }
 copyFileSync('tool/offline.js', path('offline.js'));
+// Keep the release allowlist exact. The Flutter catalog test checks the
+// same directory against every typed entry. Never cache arbitrary media.
+const clips = ['breeze','metro','right','tap','water'].map(id => id + '.wav');
+for (const directory of ['audio', path('assets/audio')]) {
+  if (JSON.stringify(readdirSync(directory).sort()) !== JSON.stringify(clips)) {
+    throw Error('Unexpected or missing audio in ' + directory);
+  }
+}
+for (const name of clips) {
+  const bytes = readFileSync(path('assets/audio/' + name));
+  if (bytes.length <= 44 || bytes.toString('ascii', 0, 4) !== 'RIFF' ||
+      bytes.toString('ascii', 8, 12) !== 'WAVE' ||
+      bytes.readUInt32LE(4) !== bytes.length - 8 ||
+      !bytes.equals(readFileSync('audio/' + name))) {
+    throw Error('Invalid bundled WAV ' + name);
+  }
+}
 const files = [
+  ...clips.map(name => 'assets/audio/' + name),
   'index.html','offline.js','flutter_bootstrap.js','main.dart.js','manifest.json',
   'favicon.png','version.json','roboto_license.txt',
   ...JSON.parse(read(path('manifest.json'))).icons.map(icon => icon.src),

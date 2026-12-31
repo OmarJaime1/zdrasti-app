@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'exercise_input.dart';
 import 'l10n/app_localizations.dart';
+import 'audio_controller.dart';
+import 'audio_catalog.dart';
+import 'audio_widgets.dart';
 import 'theme.dart';
 import 'learning.dart';
 import 'kuker.dart';
@@ -12,11 +15,13 @@ class Lesson extends StatefulWidget {
   const Lesson({
     super.key,
     required this.session,
+    required this.audio,
     required this.preferences,
     required this.instruction,
     required this.outfit,
     required this.network,
   });
+  final AudioController audio;
   final Outfit outfit;
   final NetworkMonitor? network;
   final Attempt session;
@@ -64,6 +69,8 @@ class _LessonState extends State<Lesson> {
   }
 
   void resetView() {
+    widget.audio.stop(Channel.speech);
+    widget.audio.stop(Channel.effects);
     FocusScope.of(context).unfocus();
     writing.clear();
     hint = false;
@@ -116,6 +123,7 @@ class _LessonState extends State<Lesson> {
     }
     FocusScope.of(context).unfocus();
     save(a.check);
+    widget.audio.play(ClipId.tap);
     companion.react(a.correct ? Pose.happy : Pose.encourage);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = feedback.currentContext;
@@ -261,6 +269,8 @@ class _LessonState extends State<Lesson> {
         locked: a.checked,
         submit: submit,
       ),
+      if (AudioCatalog.forItem(a.lesson, e) case final clip?)
+        ClipControl(widget.audio, clip),
       if (!a.checked) ...[
         Wrap(
           alignment: WrapAlignment.spaceBetween,

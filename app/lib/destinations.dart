@@ -5,6 +5,9 @@ import 'map_view.dart';
 import 'map_graph.dart';
 import 'l10n/app_localizations.dart';
 import 'preferences.dart';
+import 'audio_controller.dart';
+import 'audio_catalog.dart';
+import 'audio_widgets.dart';
 import 'theme.dart';
 
 class Planned extends StatelessWidget {
@@ -25,7 +28,8 @@ class Planned extends StatelessWidget {
 }
 
 class Study extends StatelessWidget {
-  const Study({super.key});
+  const Study({super.key, required this.audio});
+  final AudioController audio;
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
@@ -33,6 +37,7 @@ class Study extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(s.free),
+        ListeningPractice(audio),
         Planned(Icons.chat_bubble_outline, s.phrases),
         Planned(Icons.translate, s.alphabet),
         Planned(Icons.auto_stories_outlined, s.grammar),
@@ -73,7 +78,8 @@ class Teacher extends StatelessWidget {
 }
 
 class Profile extends StatelessWidget {
-  const Profile({super.key, required this.p});
+  const Profile({super.key, required this.p, required this.audio});
+  final AudioController audio;
   final Preferences p;
 
   Widget options<T>(
@@ -129,14 +135,45 @@ class Profile extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title),
             Semantics(
-              label: title,
-              child: Slider(
-                value: value,
-                divisions: 10,
-                onChanged: (v) => p.update(() => select(v)),
-              ),
+              liveRegion: true,
+              child: Text('$title · ${(value * 100).round()}%'),
+            ),
+            Row(
+              children: [
+                for (final delta in [-1, 1]) ...[
+                  if (delta == 1)
+                    Expanded(
+                      child: MergeSemantics(
+                        child: Semantics(
+                          label: title,
+                          child: Slider(
+                            value: value,
+                            divisions: 10,
+                            semanticFormatterCallback: (v) =>
+                                '$title · ${(v * 100).round()}%',
+                            onChanged: (v) => p.update(() => select(v)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  IconButton(
+                    tooltip: '${delta < 0 ? s.turnDown : s.turnUp} · $title',
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    onPressed: (delta < 0 ? value <= 0 : value >= 1)
+                        ? null
+                        : () => p.update(
+                            () => select(
+                              ((value * 10).round() + delta).clamp(0, 10) / 10,
+                            ),
+                          ),
+                    icon: Icon(delta < 0 ? Icons.remove : Icons.add),
+                  ),
+                ],
+              ],
             ),
           ],
         );
@@ -201,8 +238,16 @@ class Profile extends StatelessWidget {
           Text(s.audioNote),
           volume(s.music, p.music, (v) => p.music = v),
           toggle(s.muteMusic, p.muteMusic, (v) => p.muteMusic = v),
+          toggle(s.allowMusic, p.musicEnabled, (v) => p.musicEnabled = v),
+          ClipControl(audio, ClipId.breeze),
+          const Divider(),
           volume(s.effects, p.effects, (v) => p.effects = v),
           toggle(s.muteEffects, p.muteEffects, (v) => p.muteEffects = v),
+          ClipControl(audio, ClipId.tap),
+          const Divider(),
+          volume(s.speechVolume, p.speech, (v) => p.speech = v),
+          toggle(s.muteSpeech, p.muteSpeech, (v) => p.muteSpeech = v),
+          ClipControl(audio, ClipId.metro),
         ]),
       ],
     );

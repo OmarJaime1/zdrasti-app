@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'l10n/app_localizations.dart';
 import 'preferences.dart';
 import 'shell.dart';
+import 'audio_backend.dart';
 import 'network.dart' show NetworkSource;
 import 'network.dart'
     if (dart.library.js_interop) 'browser_network.dart'
@@ -26,7 +27,9 @@ class Zdrasti extends StatelessWidget {
     required this.preferences,
     this.network,
     this.readiness,
+    this.createPlayer = BundledPlayer.new,
   });
+  final ClipPlayer Function() createPlayer;
   final NetworkSource? network;
   final Future<bool?>? readiness;
   final Preferences preferences;
@@ -51,7 +54,12 @@ class Zdrasti extends StatelessWidget {
           data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
           child: child!,
         ),
-        home: Shell(preferences: p, network: network, readiness: readiness),
+        home: Shell(
+          createPlayer: createPlayer,
+          preferences: p,
+          network: network,
+          readiness: readiness,
+        ),
       );
     },
   );
