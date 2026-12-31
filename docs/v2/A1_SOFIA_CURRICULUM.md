@@ -72,3 +72,6 @@ Audio catalog 1. All three are local synthetic Bulgarian samples with native pro
 | bg.water | 1 | sofia.practice.food / drink | Вода, моля. |
 
 Owner playback feedback: the three revision-one synthetic speech samples are unsuitable as pronunciation models. AUD-001 is accepted for internal audio engineering only. Replace and review these clips under AUD-002 before learner publication or assessed listening; keep the text curriculum and prior review gates unchanged.
+
+## STD-001 boundary
+See [STD-001](tasks/STD-001.md). Owner requests approachable Cyrillic learning for Latin-script readers, including deceptive glyphs and sound equivalents. Teach all 30 letters, distinguishing official transliteration from pronunciation, with localized EN/ES explanations, letterform comparisons, practical signs and short recognition practice. Reuse the Sofia vocabulary for a small offline word/phrase catalog. Latin aid is optional, never a substitute for Cyrillic recall. No use of rejected synthetic audio as new pronunciation instruction. All new material remains draft pending native Bulgarian, EN/ES and pedagogical review.
