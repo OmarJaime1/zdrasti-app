@@ -70,3 +70,5 @@ Audio catalog 1. All three are local synthetic Bulgarian samples with native pro
 | bg.metro | 1 | sofia.practice.where / place | Извинете, къде е метрото? |
 | bg.right | 1 | sofia.practice.park / fork | Надясно |
 | bg.water | 1 | sofia.practice.food / drink | Вода, моля. |
+
+Owner playback feedback: the three revision-one synthetic speech samples are unsuitable as pronunciation models. AUD-001 is accepted for internal audio engineering only. Replace and review these clips under AUD-002 before learner publication or assessed listening; keep the text curriculum and prior review gates unchanged.

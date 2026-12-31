@@ -18,11 +18,12 @@ KUK-001 and MAP-001 can run independently only after shared interfaces and branc
 | REW-001 | First-completion XP, achievements and one earned cosmetic | GAME-001 | Complete (PR #8 merged) |
 | KUK-002 | Accessible wardrobe and reusable cosmetic catalog/collections | REW-001 | Complete (PR #9 merged) |
 | ASM-001 | Independent guardian assessment prototype, delayed feedback and objective revision | LRN-001, GAME-001, REW-001, KUK-002; human review before assessed use | Complete (PR #10 merged; internal draft) |
-| AUD-001 | Offline audio channels, pronunciation samples and optional listening practice | LRN-001, GAME-001, ASM-001; licensed assets and review | Pending review |
+| AUD-001 | Offline audio channels, pronunciation samples and optional listening practice | LRN-001, GAME-001, ASM-001; licensed assets and review | Complete (PR #11 merged; engineering only) |
+| AUD-002 | Replace synthetic pronunciation with suitable recordings; review stress, pronunciation and teaching quality | AUD-001; permission and native Bulgarian review | Required before learner publication or assessed listening; scope proposed |
 | STD-001 | Functional alphabet, vocabulary and phrasebook Study section | AUD-001 interfaces, curriculum draft | Proposed |
 | REV-001 | Personalized revision and spaced repetition | STD-001 | Proposed |
 | LRN-002 | Scalable curriculum and lesson content management | LRN-001, STD-001, REV-001 | Proposed |
 | A1-001 | Expand reviewed A1 course and chapters | LRN-002; language/pedagogy review | Proposed |
 | ART-001 | Character/map concepts and visual/animation polish | Owner-approved creative specs and asset review | Parallel creative direction; implementation deferred |
 
-Sequence after REW-001 may change based on playtesting and review. No deadlines or full application completion percentage. Human curriculum review can proceed separately. REW-001, KUK-002 and ASM-001 are complete for prototype scope. Owner approved functionality first while artistic direction proceeds independently. AUD-001 is pending owner review; remaining entries need their own specifications. No simultaneous conflicting code implementation; approved art can be integrated later through isolated reviewed tasks.
+Sequence after REW-001 may change based on playtesting and review. No deadlines or full application completion percentage. Human curriculum review can proceed separately. REW-001, KUK-002 and ASM-001 are complete for prototype scope. Owner approved functionality first while artistic direction proceeds independently. AUD-001 engineering is complete; owner confirmed playback but rejected pronunciation quality. AUD-002 is a release blocker, not a dependency for internal text-study development. STD-001 is proposed next; remaining entries need their own specifications. No simultaneous conflicting code implementation; approved art can be integrated later through isolated reviewed tasks.
