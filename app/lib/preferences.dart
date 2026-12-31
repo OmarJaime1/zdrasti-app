@@ -108,10 +108,12 @@ class Preferences extends ChangeNotifier {
   ThemeMode mode = ThemeMode.system;
   Motion motion = Motion.system;
   bool winter = false,
+      musicEnabled = false,
+      muteSpeech = false,
       muteMusic = false,
       muteEffects = false,
       storageError = false;
-  double music = .6, effects = .6;
+  double music = .6, effects = .6, speech = .6;
   Future<void> _pending = Future.value();
   Future<void> get saved => _pending;
 
@@ -165,6 +167,9 @@ class Preferences extends ChangeNotifier {
         orElse: () => Motion.system,
       );
       p.winter = data['winter'] == true;
+      p.speech = volume(data['speech']);
+      p.muteSpeech = data['muteSpeech'] == true;
+      p.musicEnabled = data['musicEnabled'] == true;
       p.music = volume(data['music']);
       p.effects = volume(data['effects']);
       p.muteMusic = data['muteMusic'] == true;
@@ -202,6 +207,9 @@ class Preferences extends ChangeNotifier {
       'mode': mode.name,
       'motion': motion.name,
       'winter': winter,
+      'speech': speech,
+      'muteSpeech': muteSpeech,
+      'musicEnabled': musicEnabled,
       'music': music,
       'effects': effects,
       'muteMusic': muteMusic,

@@ -60,3 +60,13 @@ Assessment sofia.independent, form sofia.walk, revision 1. Original compiled dra
 | a1.sofia.food | 5 drink · choice | 10 snack · order | Pending |
 
 Review register, task equivalence, answer alternatives, spelling, plausible distractors and the explanations in each language. The station item accepts the taught question with or without the polite opening and optional final question mark. The direction item asks for one unpunctuated word. Case and whitespace follow the existing conservative normalization. Revisit item independence and the proposed target before assessed use. Retaking this fixed text form cannot establish retention, oral competence or a CEFR level.
+
+### AUD-001 draft listening inventory
+
+Audio catalog 1. All three are local synthetic Bulgarian samples with native pronunciation, stress, register, EN/ES meaning and pedagogical review pending. See [source and license inventory](AUDIO.md). No human approval, assessed listening or speaking claim. Existing lesson and assessment revisions remain unchanged. The optional Study activity reuses these phrases for meaning recognition with voluntary transcript support.
+
+| Audio ID | Revision | Guided lesson and exercise | Bulgarian |
+|---|---:|---|---|
+| bg.metro | 1 | sofia.practice.where / place | Извинете, къде е метрото? |
+| bg.right | 1 | sofia.practice.park / fork | Надясно |
+| bg.water | 1 | sofia.practice.food / drink | Вода, моля. |
