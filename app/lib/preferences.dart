@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'study_catalog.dart';
 import 'assessment.dart';
 import 'sofia_assessment.dart';
 import 'map_graph.dart';
@@ -29,6 +30,7 @@ enum Motion { system, on, off }
 class Preferences extends ChangeNotifier {
   Preferences(this.store);
   final PreferenceStore store;
+  final study = StudyHistory();
   MapProgress progress = const MapProgress();
   Attempt? attempt;
   AssessmentAttempt? assessment;
@@ -129,6 +131,7 @@ class Preferences extends ChangeNotifier {
       }
       double volume(Object? v) =>
           v is num && v >= 0 && v <= 1 ? v.toDouble() : .6;
+      p.study.restore(data['study']);
       p.progress = MapProgress.restore(data['map']);
       final old = data['map'];
       final rawAttempt = data['attempt'];
@@ -195,6 +198,7 @@ class Preferences extends ChangeNotifier {
 
   void _save() {
     final snapshot = jsonEncode({
+      'study': study.toJson(),
       'map': progress.toJson(),
       'rewards': rewards.toJson(),
       if (legacyDemo != null) 'legacyDemo': legacyDemo,
