@@ -300,7 +300,7 @@ Scope and acceptance are tracked in [STD-001](tasks/STD-001.md). Based on v2 at 
 
 Review and merge: CI run 53020178166 passed; code and tests reviewed, including alphabet coverage, separate transliteration/sound guidance, original handwriting sketches, bounded Study history, isolated audio demo and unchanged existing progression. Owner authorized merge. Codex's documented Chrome evidence accepted for internal prototype; browser checks not independently rerun by reviewer. No human language, pedagogy or typography approval implied. AUD-002 remains a publication blocker.
 
-## REV-001 · personalized offline revision
+## REV-001 — merged personalized offline revision prototype
 
 Based on v2 at 4c070b2. [Acceptance criteria](tasks/REV-001.md) and [policy 1](DECISIONS.md). In app/lib, revision.dart defines the 54-card inventory, schedules, queues and restore rules. study_practice.dart supplies exact identities. study.dart and review.dart reuse the Study controls and handle first checks, feedback, filters, lifecycle and summaries. preferences.dart stores the optional revision field. Both localization ARBs include reset and session guidance. No dependency, content, asset or packaging changes.
 
@@ -319,3 +319,5 @@ Isolated headless Chrome 159.0.8154.113 at http://127.0.0.1:8732/, desktop 1258�
 4. Confirmed chapter reset in this test profile. It cleared map and chapter attempts as described while retaining both exact schedules, five reward milestones and outfit. Verified temporary sleeping cap offline and automatic waking with the saved winter hat after reconnecting. Stopped the server again and verified schedules persisted on another offline launch.
 
 Limits include device clock accuracy, local data eviction and no cross-tab coordination. In-progress review screens are temporary. Schedules persist after a successful local write. No playback quality, physical airplane mode, native builds, other browsers or full assistive technology testing claimed. The recognition policy and draft material await human pedagogical and language review. AUD-002 remains a publication requirement.
+
+Review and merge: CI run 53109779208 passed; implementation and tests reviewed for first-check attribution, intervals and early practice, bounded queues, versioned storage and isolation from other progress. Owner authorized merge. Codex's documented Chrome evidence accepted for internal prototype; browser checks not independently rerun. Later deadlines used controlled timestamps in a disposable profile. Local clock/storage limitations, transient sessions, human pedagogical and language validation, native devices and wider accessibility remain outstanding. AUD-002 remains a publication blocker.
