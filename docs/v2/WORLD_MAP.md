@@ -26,3 +26,6 @@ See [MAP-001](tasks/MAP-001.md). The first spike uses a schematic country/A1 hie
 
 ## GAME-001 boundary
 Replace the demo sequence with five draft lesson locations (neighborhood, metro, park, tram and bakery), then a chapter guardian guided practice challenge. Keep the optional dog, map/list parity and no next-world unlock. See [GAME-001](tasks/GAME-001.md). Old technical completion is not new course mastery. Art, final assessment and human content review remain pending.
+
+## A1-001 boundary
+See [A1-001](tasks/A1-001.md). First multi-city prototype uses existing schematic A1 world with available Sofia and Plovdiv pins; Varna and A2–C2 planned. Plovdiv has four regular locations and a guided chapter guardian. Recommend Sofia first but no cross-city prerequisite; each city has independent local progression and reset. Continue/resume and back navigation identify actual chapter, and a single active guided attempt cannot be silently replaced. Keep original map/list behavior and real offline cap. Final illustration, bosses, world guardian and full A1 coverage remain separate.
