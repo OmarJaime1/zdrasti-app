@@ -1,3 +1,4 @@
+import 'package:zdrasti_preview/revision.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -267,10 +268,15 @@ void main() {
       await tap('Retake practice');
       expect(p.latest!.count(), 8);
       await tap('Return to map');
+      final round = reviewCards.values.first.round;
+      p.update(
+        () => p.revision.observe(Observation(round), round.exercise.answer),
+      );
       await tap('Reset map preview progress');
       await tap('Reset preview');
       await p.saved;
       final fresh = await Preferences.load(store);
+      expect(fresh.revision.toJson(), p.revision.toJson());
       expect(fresh.assessment, isNull);
       expect(fresh.latest, isNull);
       expect(fresh.outfit.head, Variant.winter);

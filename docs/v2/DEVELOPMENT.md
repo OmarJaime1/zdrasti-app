@@ -299,3 +299,23 @@ Scope and acceptance are tracked in [STD-001](tasks/STD-001.md). Based on v2 at 
 - Limits include transient searches and partial practice, browser storage eviction and device-dependent type. This verifies Chrome network emulation with the origin stopped. Physical airplane mode, native builds, other browsers, complete assistive technology coverage and human review remain open. No production pronunciation approval. AUD-002 is still required before release.
 
 Review and merge: CI run 53020178166 passed; code and tests reviewed, including alphabet coverage, separate transliteration/sound guidance, original handwriting sketches, bounded Study history, isolated audio demo and unchanged existing progression. Owner authorized merge. Codex's documented Chrome evidence accepted for internal prototype; browser checks not independently rerun by reviewer. No human language, pedagogy or typography approval implied. AUD-002 remains a publication blocker.
+
+## REV-001 · personalized offline revision
+
+Based on v2 at 4c070b2. [Acceptance criteria](tasks/REV-001.md) and [policy 1](DECISIONS.md). In app/lib, revision.dart defines the 54-card inventory, schedules, queues and restore rules. study_practice.dart supplies exact identities. study.dart and review.dart reuse the Study controls and handle first checks, feedback, filters, lifecycle and summaries. preferences.dart stores the optional revision field. Both localization ARBs include reset and session guidance. No dependency, content, asset or packaging changes.
+
+### Local checks
+
+- Existing Windows Flutter 3.44.9 toolchain. pub get and gen-l10n succeeded. Format check clean across 52 handwritten files. flutter analyze --no-pub clean. All 94 tests passed including 85 prior tests. New revision_test.dart and extended study_test.dart and assessment_test.dart cover exact card references, intervals and saturation, UTC boundaries, clock jumps, first-check isolation, per-stem matching, filters, corruption and migration, save failure, mid-session exit, reset, no XP or audio, connectivity, keyboard, separate locales and 200% text at 320×568 and 1280×800 in dark winter mode with reduced motion.
+- Release web build and Wasm dry run passed. node tool/package.mjs verified 33 shell files. Syntax checks passed for offline.js, offline-worker.js and tool/serve.mjs.
+
+### Prepared Chrome walkthrough
+
+Isolated headless Chrome 159.0.8154.113 at http://127.0.0.1:8732/, desktop 1258×852. Seeded only a disposable local profile with the five revision-1 Sofia stops complete, metro selected, reduced motion, cocoa fur, Baba Marta sash and winter hat. Existing migration produced 100 XP and two achievements. No initial revision rows. Stopped the server and disabled networking and HTTP cache via DevTools. Fresh offline tabs reported ready, 15 worker responses, zero server hits and no external or fallback requests.
+
+1. Replayed the metro lesson, selected metro and left it unchecked. Submitted the first optional guardian question and left at station. Both attempts remained present during Review and across reloads. Map and reward counts stayed at five.
+2. Started a ten-item mixed session. Chose Г for А, checked and retried with А. Exact stage-0 timestamps stayed unchanged with a 600000 ms interval. Chose Hello! for Здравейте! and left the next question unchecked. A fresh offline tab restored two rows, zero due, one to revisit and 52 new. Filtered to words and answered early. Stage 1 and the 86400000 ms interval were unchanged.
+3. In the isolated profile only, subtracted 172800000 ms from both last and due of both rows and reopened offline. This controlled fixture simulates elapsed time. Two items were due. The missed letter appeared first. Correct checks scheduled А at stage 1 for one day and sofia.hello at stage 2 for three days. Switched to Spanish and inspected the 2/2 first-try summary at 360×740.
+4. Confirmed chapter reset in this test profile. It cleared map and chapter attempts as described while retaining both exact schedules, five reward milestones and outfit. Verified temporary sleeping cap offline and automatic waking with the saved winter hat after reconnecting. Stopped the server again and verified schedules persisted on another offline launch.
+
+Limits include device clock accuracy, local data eviction and no cross-tab coordination. In-progress review screens are temporary. Schedules persist after a successful local write. No playback quality, physical airplane mode, native builds, other browsers or full assistive technology testing claimed. The recognition policy and draft material await human pedagogical and language review. AUD-002 remains a publication requirement.
