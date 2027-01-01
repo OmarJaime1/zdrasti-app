@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'learning.dart';
 import 'map_graph.dart';
 import 'sofia.dart';
+import 'course.dart';
 
 abstract final class DemoPack {
   static const manifest = {
@@ -28,7 +29,7 @@ abstract final class DemoPack {
       'content': List ids,
     }) {
       if ((language == 'en' || language == 'es') && listEquals(ids, sequence)) {
-        final pack = DraftPack(chapterLessons);
+        final pack = sofiaChapter.pack;
         validate(pack, atlas);
         return pack;
       }
@@ -43,29 +44,14 @@ abstract final class DemoPack {
         .inRegion(Region.chapter)
         .where((n) => n.completable)
         .toList();
-    if (route.length != sequence.length ||
-        pack.lessons.length != route.length) {
-      throw const FormatException('Incomplete Sofia route');
-    }
-    for (final (i, n) in route.indexed) {
-      final l = pack.lessons[i];
-      final required = i == 0
-          ? <String>[]
-          : i == 5
-          ? sequence.take(5).toList()
-          : [sequence[i - 1]];
-      if (n.planned ||
-          n.content != sequence[i] ||
-          l.id != n.content ||
-          l.revision != byContent[l.id]?.revision ||
-          (n.kind == StopKind.guardian) != (i == 5) ||
-          !listEquals(l.requires, required) ||
-          !listEquals(
-            n.requires.map((id) => graph.nodes[id]?.content).toList(),
-            required,
-          )) {
-        throw FormatException('Invalid Sofia route at ${n.id}');
-      }
+    if (!identical(graph.registry, course) ||
+        !listEquals(pack.lessons, sofiaChapter.pack.lessons) ||
+        !listEquals(
+          route.map((n) => n.id).toList(),
+          sofiaChapter.route.map((n) => n.stop).toList(),
+        ) ||
+        !listEquals(pack.lessons.map((l) => l.id).toList(), sequence)) {
+      throw const FormatException('Incompatible chapter route');
     }
   }
 

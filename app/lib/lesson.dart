@@ -99,12 +99,27 @@ class _LessonState extends State<Lesson> {
     );
     if (mounted && yes == true) {
       resetView();
+      generation++;
       save(a.restart);
       companion.react(Pose.idle);
     }
   }
 
+  int generation = 0;
+  VoidCallback action(VoidCallback callback) {
+    final current = generation;
+    return () {
+      if (!mounted ||
+          current != generation ||
+          !identical(widget.preferences.attempt, a)) {
+        return;
+      }
+      callback();
+    };
+  }
+
   void submit() {
+    generation++;
     if (a.recap) {
       final outcome = a.finish();
       if (outcome != null) Navigator.pop(context, outcome);
@@ -122,7 +137,7 @@ class _LessonState extends State<Lesson> {
       return;
     }
     FocusScope.of(context).unfocus();
-    save(a.check);
+    save(() => widget.preferences.revision.checkGuided(a));
     widget.audio.play(ClipId.tap);
     companion.react(a.correct ? Pose.happy : Pose.encourage);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -227,7 +242,7 @@ class _LessonState extends State<Lesson> {
                   ),
                   FilledButton(
                     onPressed: a.recap || a.checked || a.item.ready(a.input)
-                        ? submit
+                        ? action(submit)
                         : null,
                     child: Text(
                       a.recap
@@ -267,7 +282,7 @@ class _LessonState extends State<Lesson> {
         chosen,
         (v) => save(() => a.edit(v)),
         locked: a.checked,
-        submit: submit,
+        submit: action(submit),
       ),
       if (AudioCatalog.forItem(a.lesson, e) case final clip?)
         ClipControl(widget.audio, clip),
@@ -276,7 +291,10 @@ class _LessonState extends State<Lesson> {
           alignment: WrapAlignment.spaceBetween,
           children: [
             TextButton(
-              onPressed: () => setState(() => hint = !hint),
+              onPressed: action(() {
+                if (!hint && a.independent) save(a.revealHint);
+                setState(() => hint = !hint);
+              }),
               child: Text(s.showHint),
             ),
             TextButton(

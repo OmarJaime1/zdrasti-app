@@ -1,6 +1,7 @@
 import 'assessment.dart';
 import 'learning.dart';
-import 'sofia.dart';
+import 'sofia_lessons.dart';
+import 'authoring.dart';
 
 // Original draft. Bump the form revision for any item or scoring change.
 // Exercise requires a hint for guided use. This mode never renders one.
@@ -29,7 +30,7 @@ final sofiaCheck = Assessment(
   target: 8,
   perObjective: 2,
   minimum: 1,
-  prerequisites: chapterLessons.take(5).toList(),
+  prerequisites: regularStops.map((n) => n.lesson).toList(),
   questions: [
     _q(
       hello,

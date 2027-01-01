@@ -98,3 +98,15 @@ References include [BERON alphabet](https://beron.mon.bg/rechnik/15), [Medical U
 
 ## LRN-002 boundary
 See [LRN-002](tasks/LRN-002.md). Preserve all existing Sofia content identities, revisions and answer behavior while consolidating definitions in a reusable registry. Add repeatable validation and revision-specific draft review inventory plus authoring templates. Only explicitly mapped unassisted first checks of selected guided single-choice items may contribute provisional recognition evidence to Study revision; no mastery inferred from lesson completion or assessment. All actual language, pedagogy, typography, pronunciation and assessment validation remain pending. A second chapter is a test-only fixture, not a new course offering.
+
+### LRN-002 review inventory and explicit recognition evidence
+
+Run [the authoring checks](CONTENT_AUTHORING.md) for a deterministic full or chapter-only JSON export. The sole registered chapter is bg.a1.sofia, pack zdrasti.sofia version 1. The six guided lessons with 25 exercises, six objectives, sofia.independent / sofia.walk revision 1 with ten questions, 30 letters and 24 entries are unchanged. Existing 54 revision cards and five technical clips retain their identities. All human review and independent assessment validation are pending. The speech fixtures remain rejected as pronunciation models.
+
+| Lesson at revision 1 | Choice item | Correct option | Study revision 1 target | Narrow evidence |
+|---|---|---|---|---|
+| sofia.practice.park | fork | right | sofia.right | The sign Надясно asks for the direction at a fork. |
+| sofia.practice.ticket | stop | stop | sofia.stop | The prompt explicitly asks what Спирка identifies. |
+| sofia.practice.food | drink | water | sofia.water | The question asks only which drink is requested in Вода, моля. It provides no evidence for моля. |
+
+Guided context can contain a teaching explanation. These links measure recognition in that context only. An explicit hint suppresses evidence for either outcome. No inference from other words, matching, ordered sentences, writing, challenge, assessment answers, XP or completion. Reconfirm target choice and pedagogical suitability if any linked revision changes.

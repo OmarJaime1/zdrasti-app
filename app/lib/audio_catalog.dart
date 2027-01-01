@@ -1,5 +1,5 @@
 import 'learning.dart';
-import 'sofia.dart';
+import 'sofia_lessons.dart';
 
 enum Channel { speech, music, effects }
 

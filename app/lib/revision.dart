@@ -1,3 +1,5 @@
+import 'course.dart';
+import 'learning.dart';
 import 'study_catalog.dart';
 import 'study_practice.dart';
 
@@ -129,17 +131,30 @@ class Revision {
     token._used = true;
     final time = now;
     for (final (i, id) in ids.indexed) {
-      final old = _rows[id];
-      final success = !skip && input[i] == id;
-      if (success && old != null && !old.ready(time)) continue;
-      token._changed = true;
-      _rows[id] = Schedule._(
-        success
-            ? ((old?.stage ?? 0) + 1).clamp(1, Schedule.intervals.length - 1)
-            : 0,
-        time,
-      );
+      if (_record(id, !skip && input[i] == id, time)) token._changed = true;
     }
+    return true;
+  }
+
+  /// The UI cannot choose the target card or supply a success flag.
+  bool checkGuided(Attempt attempt) {
+    final link = attempt.independent
+        ? course.linkFor(attempt.lesson, attempt.item)
+        : null;
+    if (!attempt.check()) return false;
+    if (link != null) _record(link.entry, attempt.correct, now);
+    return true;
+  }
+
+  bool _record(String id, bool success, DateTime time) {
+    final old = _rows[id];
+    if (success && old != null && !old.ready(time)) return false;
+    _rows[id] = Schedule._(
+      success
+          ? ((old?.stage ?? 0) + 1).clamp(1, Schedule.intervals.length - 1)
+          : 0,
+      time,
+    );
     return true;
   }
 

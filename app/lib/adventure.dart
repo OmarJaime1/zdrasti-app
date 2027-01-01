@@ -3,7 +3,7 @@ import 'l10n/app_localizations.dart';
 import 'map_graph.dart';
 import 'map_view.dart';
 import 'preferences.dart';
-import 'sofia.dart';
+import 'course.dart';
 import 'learning.dart';
 import 'theme.dart';
 import 'rewards.dart';
@@ -111,7 +111,9 @@ class _AdventureState extends State<Adventure> {
             ? s.packMissing
             : status == Availability.locked
             ? '${s.beforeStop} · ${atlas.nodes[node.from]!.title(s)}'
-            : byContent[node.content]!.objective.goal.inLanguage(p.instruction),
+            : course.lessons[node.content]!.objective.goal.inLanguage(
+                p.instruction,
+              ),
       CopyKey.culture => s.cultureNote,
       CopyKey.guardian =>
         status == Availability.locked ? s.guardianLocked : s.guardianNote,
@@ -254,7 +256,7 @@ class _AdventureState extends State<Adventure> {
             ),
           ),
         Text(
-          '${s.draftRoute} · ${progress.count}/5   |   ${s.guardian} · ${progress.status(atlas.nodes[guardianId]!).label(s)}',
+          '${s.draftRoute} · ${progress.count}/${sofiaChapter.route.length - 1}   |   ${s.guardian} · ${progress.status(atlas.nodes[guardianId]!).label(s)}',
           style: t.textTheme.labelLarge,
         ),
         const SizedBox(height: 8),

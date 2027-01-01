@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'study_catalog.dart';
 import 'revision.dart';
 import 'assessment.dart';
-import 'sofia_assessment.dart';
+
 import 'map_graph.dart';
-import 'sofia.dart';
+import 'course.dart';
 import 'rewards.dart';
 import 'demo_pack.dart';
 import 'learning.dart';
@@ -38,20 +38,18 @@ class Preferences extends ChangeNotifier {
   Attempt? attempt;
   AssessmentAttempt? assessment;
   AssessmentResult? latest;
-  bool get canAssess => sofiaCheck.lessons.every(
-    (l) => progress.done.contains(stopFor(l.id)?.id),
-  );
+  bool get canAssess => course.canAssess(sofiaChapter.id, progress.done);
 
   void beginAssessment() {
     if (canAssess && assessment == null) {
-      update(() => assessment = AssessmentAttempt(sofiaCheck));
+      update(() => assessment = AssessmentAttempt(sofiaChapter.assessment!));
     }
   }
 
   bool finishAssessment(AssessmentAttempt session) {
     if (!canAssess ||
         !identical(session, assessment) ||
-        !identical(session.definition, sofiaCheck)) {
+        !identical(session.definition, sofiaChapter.assessment!)) {
       return false;
     }
     final result = session.finish();
@@ -89,7 +87,7 @@ class Preferences extends ChangeNotifier {
         !identical(attempt, session) ||
         !session.recap ||
         !identical(session.lesson, result.lesson) ||
-        !identical(byContent[n.content], result.lesson) ||
+        !identical(course.lessons[n.content], result.lesson) ||
         !progress.eligible(n)) {
       return null;
     }
@@ -146,17 +144,17 @@ class Preferences extends ChangeNotifier {
         if (rawAttempt is Map && DemoPack.supports(DemoPack.manifest, 'en')) {
           final n = stopFor(rawAttempt['lesson']);
           if (n != null && p.progress.eligible(n)) {
-            p.attempt = Attempt.restore(byContent[n.content]!, rawAttempt);
+            p.attempt = Attempt.restore(course.lessons[n.content]!, rawAttempt);
           }
         }
       }
       if (p.canAssess) {
         p.assessment = AssessmentAttempt.restore(
-          sofiaCheck,
+          sofiaChapter.assessment!,
           data['assessment'],
         );
         p.latest = AssessmentResult.restore(
-          sofiaCheck,
+          sofiaChapter.assessment!,
           data['latestAssessment'],
         );
       }
