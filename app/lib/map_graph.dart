@@ -1,7 +1,8 @@
 import 'dart:ui' show Offset;
 
 import 'learning.dart';
-import 'sofia.dart';
+import 'course.dart';
+import 'curriculum.dart';
 import 'sofia_ids.dart';
 export 'sofia_ids.dart';
 
@@ -65,7 +66,7 @@ class Stop {
   bool get completable => kind == StopKind.lesson || kind == StopKind.guardian;
 }
 
-const stops = [
+final stops = List<Stop>.unmodifiable([
   Stop(
     'world.a1',
     Region.country,
@@ -138,69 +139,7 @@ const stops = [
     Offset(.81, .37),
     planned: true,
   ),
-  Stop(
-    helloId,
-    Region.chapter,
-    StopKind.lesson,
-    CopyKey.hello,
-    Offset(.13, .36),
-    content: helloContent,
-  ),
-  Stop(
-    metroId,
-    Region.chapter,
-    StopKind.lesson,
-    CopyKey.metro,
-    Offset(.19, .79),
-    content: whereContent,
-    from: helloId,
-    bend: Offset(.19, .58),
-    requires: [helloId],
-  ),
-  Stop(
-    parkId,
-    Region.chapter,
-    StopKind.lesson,
-    CopyKey.park,
-    Offset(.42, .55),
-    content: parkContent,
-    from: metroId,
-    bend: Offset(.34, .72),
-    requires: [metroId],
-  ),
-  Stop(
-    tramId,
-    Region.chapter,
-    StopKind.lesson,
-    CopyKey.tram,
-    Offset(.59, .83),
-    content: ticketContent,
-    from: parkId,
-    bend: Offset(.47, .74),
-    requires: [parkId],
-  ),
-  Stop(
-    foodId,
-    Region.chapter,
-    StopKind.lesson,
-    CopyKey.food,
-    Offset(.86, .76),
-    content: foodContent,
-    from: tramId,
-    bend: Offset(.74, .82),
-    requires: [tramId],
-  ),
-  Stop(
-    guardianId,
-    Region.chapter,
-    StopKind.guardian,
-    CopyKey.guardian,
-    Offset(.86, .32),
-    content: challengeContent,
-    from: foodId,
-    bend: Offset(.77, .53),
-    requires: [helloId, metroId, parkId, tramId, foodId],
-  ),
+  for (final location in sofiaChapter.route) _pin(location),
   Stop(
     'sofia.dog',
     Region.chapter,
@@ -215,22 +154,58 @@ const stops = [
     CopyKey.culture,
     Offset(.62, .31),
   ),
-];
+]);
+
+// Visual adapter only. Curriculum owns content, order and prerequisites.
+Stop _pin(Location location) {
+  const art = {
+    helloId: (CopyKey.hello, Offset(.13, .36), null),
+    metroId: (CopyKey.metro, Offset(.19, .79), Offset(.19, .58)),
+    parkId: (CopyKey.park, Offset(.42, .55), Offset(.34, .72)),
+    tramId: (CopyKey.tram, Offset(.59, .83), Offset(.47, .74)),
+    foodId: (CopyKey.food, Offset(.86, .76), Offset(.74, .82)),
+    guardianId: (CopyKey.guardian, Offset(.86, .32), Offset(.77, .53)),
+  };
+  final (key, point, bend) = art[location.stop]!;
+  final required = List<String>.unmodifiable(
+    course.prerequisites(location.stop),
+  );
+  return Stop(
+    location.stop,
+    Region.chapter,
+    location.stop == sofiaChapter.guardian
+        ? StopKind.guardian
+        : StopKind.lesson,
+    key,
+    point,
+    content: location.lesson.id,
+    requires: required,
+    from: required.lastOrNull,
+    bend: bend,
+  );
+}
 
 class MapGraph {
-  MapGraph(List<Stop> source)
-    : nodes = Map.unmodifiable({for (final n in source) n.id: n}) {
+  MapGraph(List<Stop> source, {Curriculum? registry, String? chapterId})
+    : registry = registry ?? course,
+      nodes = Map.unmodifiable({for (final n in source) n.id: n}) {
     if (nodes.length != source.length) throw ArgumentError('Duplicate ID');
     bool valid(Offset p) => p.dx >= 0 && p.dx <= 1 && p.dy >= 0 && p.dy <= 1;
-    final visiting = <String>{}, checked = <String>{};
-    void visit(Stop n) {
-      if (checked.contains(n.id)) return;
-      if (!visiting.add(n.id)) throw ArgumentError('Prerequisite cycle');
+    final selected = this.registry.chapters[chapterId ?? sofiaChapter.id];
+    if (selected == null) throw ArgumentError('Unknown chapter');
+    chapter = selected;
+    route = List.unmodifiable(source.where((n) => n.completable));
+    if (route.length != chapter.route.length ||
+        !route.indexed.every((p) => p.$2.id == chapter.route[p.$1].stop)) {
+      throw ArgumentError('Incomplete or unordered chapter route');
+    }
+    // Chapter validation already enforces topological order, so no recursive walk.
+    for (final n in source) {
       if (n.id.isEmpty ||
           !valid(n.position) ||
           (n.bend != null && !valid(n.bend!)) ||
           (n.completable != (n.content != null)) ||
-          (n.content != null && !byContent.containsKey(n.content)) ||
+          (n.content != null && this.registry.stopFor(n.content) != n.id) ||
           (n.destination != null &&
               !source.any((other) => other.region == n.destination)) ||
           (n.from != null &&
@@ -238,21 +213,27 @@ class MapGraph {
                   nodes[n.from]?.region != n.region))) {
         throw ArgumentError('Invalid node ${n.id}');
       }
+      if (n.completable) {
+        final required = this.registry.prerequisites(n.id).toList();
+        if (n.planned ||
+            n.requires.length != required.length ||
+            !required.indexed.every((p) => n.requires[p.$1] == p.$2) ||
+            (n.kind == StopKind.guardian) != (chapter.guardian == n.id)) {
+          throw ArgumentError('Mismatched route ${n.id}');
+        }
+      }
       for (final id in n.requires) {
         final dep = nodes[id];
         if (dep == null || !dep.completable || dep.planned) {
           throw ArgumentError('Invalid prerequisite $id');
         }
-        visit(dep);
       }
-      visiting.remove(n.id);
-      checked.add(n.id);
-    }
-
-    for (final n in source) {
-      visit(n);
     }
   }
+  final Curriculum registry;
+  late final Chapter chapter;
+  late final List<Stop> route;
+  Stop? stopFor(Object? content) => nodes[registry.stopFor(content)];
   final Map<String, Stop> nodes;
   Iterable<Stop> inRegion(Region region) =>
       nodes.values.where((n) => n.region == region);
@@ -260,26 +241,40 @@ class MapGraph {
 
 final atlas = MapGraph(stops);
 
-final route = List<Stop>.unmodifiable(
-  atlas.inRegion(Region.chapter).where((n) => n.completable),
-);
-Stop? stopFor(Object? content) =>
-    route.where((n) => n.content == content).firstOrNull;
+final route = atlas.route;
+Stop? stopFor(Object? content) => atlas.stopFor(content);
 
 class MapProgress {
-  const MapProgress._(this.region, this.selected, this.done);
-  const MapProgress() : this._(Region.country, 'world.a1', const {});
+  const MapProgress._(this.region, this.selected, this.done, this._graph);
+  const MapProgress() : this._(Region.country, 'world.a1', const {}, null);
+  factory MapProgress.forGraph(MapGraph graph) => MapProgress._(
+    graph.route.first.region,
+    graph.route.first.id,
+    const {},
+    graph,
+  );
+  final MapGraph? _graph;
+  MapGraph get graph => _graph ?? atlas;
   final Region region;
   final String selected;
   final Set<String> done;
-  Stop get current => atlas.nodes[selected]!;
-  bool get finished => done.contains(guardianId);
-  int get count => done.where((id) => id != guardianId).length;
-  Stop get next =>
-      route.firstWhere((n) => !done.contains(n.id), orElse: () => route.first);
+  Stop get current => graph.nodes[selected]!;
+  bool get finished => done.contains(graph.chapter.guardian);
+  int get count => graph.route
+      .where((n) => n.kind == StopKind.lesson && done.contains(n.id))
+      .length;
+  Stop get next => graph.route.firstWhere(
+    (n) => !done.contains(n.id),
+    orElse: () => graph.route.first,
+  );
   Availability status(Stop n) {
+    if (!identical(graph.nodes[n.id], n)) return Availability.locked;
     if (n.planned) return Availability.planned;
-    if (!done.containsAll(n.requires)) return Availability.locked;
+    if (n.completable
+        ? !graph.registry.eligible(n.id, done)
+        : !done.containsAll(n.requires)) {
+      return Availability.locked;
+    }
     return done.contains(n.id)
         ? Availability.completed
         : Availability.available;
@@ -288,49 +283,46 @@ class MapProgress {
   bool eligible(Stop n) =>
       status(n) == Availability.available ||
       status(n) == Availability.completed;
-  MapProgress select(Stop n) => MapProgress._(n.region, n.id, done);
+  MapProgress select(Stop n) => identical(graph.nodes[n.id], n)
+      ? MapProgress._(n.region, n.id, done, _graph)
+      : this;
   MapProgress go(Region target) => select(
     target == Region.chapter
         ? next
-        : atlas.inRegion(target).firstWhere(eligible),
+        : graph.inRegion(target).where(eligible).firstOrNull ?? next,
   );
   MapProgress complete(Completion result) {
-    final n = stopFor(result.id);
-    if (n == null ||
-        !identical(byContent[n.content], result.lesson) ||
-        !eligible(n)) {
-      return this;
-    }
-    return _record(n);
+    final updated = graph.registry.complete(graph.chapter.id, done, result);
+    return identical(updated, done)
+        ? this
+        : MapProgress._(region, selected, updated, _graph);
   }
 
-  MapProgress _record(Stop n) => status(n) == Availability.available
-      ? MapProgress._(region, selected, Set.unmodifiable({...done, n.id}))
-      : this;
   Map<String, Object> toJson() => {
     'version': 2,
-    'region': region.id,
+    'region': region == Region.chapter ? graph.chapter.id : region.id,
     'selected': selected,
-    'done': {
-      for (final id in done) id: byContent[atlas.nodes[id]!.content]!.revision,
-    },
+    'done': graph.registry.encode(done),
   };
-  static MapProgress restore(Object? raw) {
-    var progress = const MapProgress();
-    if (raw is! Map || raw['version'] != 2) return progress;
-    final saved = raw['done'];
-    if (saved is Map) {
-      for (final n in route) {
-        if (saved[n.id] == byContent[n.content]?.revision) {
-          progress = progress._record(n);
-        }
-      }
-    }
-    final region = Region.values.firstWhere(
-      (r) => r.id == raw['region'],
-      orElse: () => Region.country,
+  static MapProgress restore(Object? raw, {MapGraph? graph}) {
+    final initial = graph == null
+        ? const MapProgress()
+        : MapProgress.forGraph(graph);
+    if (raw is! Map || raw['version'] != 2) return initial;
+    final g = initial.graph;
+    final progress = MapProgress._(
+      initial.region,
+      initial.selected,
+      g.registry.restore(raw['done']),
+      graph,
     );
-    final selected = atlas.nodes[raw['selected']];
+    final region = raw['region'] == g.chapter.id
+        ? Region.chapter
+        : Region.values.firstWhere(
+            (r) => r != Region.chapter && r.id == raw['region'],
+            orElse: () => initial.region,
+          );
+    final selected = g.nodes[raw['selected']];
     return selected != null && selected.region == region
         ? progress.select(selected)
         : progress.go(region);

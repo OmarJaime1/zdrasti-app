@@ -151,6 +151,8 @@ class Exercise {
   }
 }
 
+typedef Location = ({String stop, LessonData lesson});
+
 class LessonData {
   LessonData(
     this.id,
@@ -222,6 +224,13 @@ class Attempt {
   Exercise get item => lesson.items[index];
   bool _checked = false, _finished = false;
   bool get checked => _checked;
+  // Assistance and first checks close eligibility for this attempt, even on restart.
+  final _closed = <String>{};
+  bool get independent => !recap && !checked && !_closed.contains(item.id);
+  void revealHint() {
+    if (!recap) _closed.add(item.id);
+  }
+
   bool get correct => !recap && checked && item.correct(input);
   void restart() {
     if (_finished) return;
@@ -238,6 +247,7 @@ class Attempt {
 
   bool check() {
     if (recap || checked || !item.ready(input)) return false;
+    _closed.add(item.id);
     _checked = true;
     return true;
   }
@@ -274,6 +284,7 @@ class Attempt {
     ],
     'input': input,
     'checked': checked,
+    'evidence': {'version': 1, 'closed': _closed.toList()},
   };
   static Attempt? restore(LessonData lesson, Object? raw) {
     if (raw is! Map ||
@@ -306,6 +317,25 @@ class Attempt {
       return null;
     }
     if (raw['checked'] == true && !a.check()) return null;
+    final guard = raw['evidence'];
+    if (!raw.containsKey('evidence')) {
+      // Legacy saves cannot prove the current response was independent.
+      if (!a.recap) a._closed.add(a.item.id);
+    } else {
+      final known = lesson.items.map((e) => e.id).toSet();
+      final rows = guard is Map && guard['version'] == 1
+          ? guard['closed']
+          : null;
+      if (rows is List &&
+          rows.length <= known.length &&
+          rows.every(known.contains) &&
+          rows.toSet().length == rows.length &&
+          rows.toSet().containsAll(a._closed)) {
+        a._closed.addAll(rows.cast<String>());
+      } else {
+        a._closed.addAll(known);
+      }
+    }
     return a;
   }
 }

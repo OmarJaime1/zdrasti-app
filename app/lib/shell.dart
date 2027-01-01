@@ -13,7 +13,7 @@ import 'l10n/app_localizations.dart';
 import 'lesson.dart';
 import 'learning.dart';
 import 'rewards.dart';
-import 'sofia.dart';
+import 'course.dart';
 import 'preferences.dart';
 import 'theme.dart';
 import 'demo_pack.dart';
@@ -63,7 +63,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     audio = AudioController(widget.preferences, create: widget.createPlayer);
-    AudioCatalog.validate(ClipId.values, byContent);
+    AudioCatalog.validate(ClipId.values, course.lessons);
     monitor = widget.network == null ? null : NetworkMonitor(widget.network!);
     monitor?.addListener(_changed);
   }
@@ -136,7 +136,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         !identical(atlas.nodes[node.id], node)) {
       return;
     }
-    final target = byContent[node.content]!;
+    final target = course.lessons[node.content]!;
     if (p.attempt != null && p.attempt!.lesson != target) {
       final s = AppLocalizations.of(context)!;
       final replace = await showDialog<bool>(

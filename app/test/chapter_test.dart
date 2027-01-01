@@ -191,6 +191,11 @@ void main() {
           findsOneWidget,
         );
       }
+      expect(p.revision.plan().early.map((c) => c.id).toSet(), {
+        'sofia.right',
+        'sofia.stop',
+        'sofia.water',
+      });
       expect(p.rewards.achievements, hasLength(3));
       expect(p.outfit.sash, Variant.red);
       expect(find.textContaining('Sofia Explorer'), findsOneWidget);
