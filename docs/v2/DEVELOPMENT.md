@@ -322,7 +322,7 @@ Limits include device clock accuracy, local data eviction and no cross-tab coord
 
 Review and merge: CI run 53109779208 passed; implementation and tests reviewed for first-check attribution, intervals and early practice, bounded queues, versioned storage and isolation from other progress. Owner authorized merge. Codex's documented Chrome evidence accepted for internal prototype; browser checks not independently rerun. Later deadlines used controlled timestamps in a disposable profile. Local clock/storage limitations, transient sessions, human pedagogical and language validation, native devices and wider accessibility remain outstanding. AUD-002 remains a publication blocker.
 
-## LRN-002 · curriculum registry and guided evidence
+## LRN-002 — merged curriculum registry and guided evidence
 
 [Acceptance criteria](tasks/LRN-002.md) · [authoring and inventory](CONTENT_AUTHORING.md) · [architecture and migration](DECISIONS.md) · [evidence rationale](A1_SOFIA_CURRICULUM.md). Base 7b45e82 on v2. Internal engineering draft.
 
@@ -348,3 +348,5 @@ Isolated headless Chrome 159 on 127.0.0.1:8732. Prepared the release online and 
 4. Observed the temporary cap in the offline wardrobe and automatic waking with the saved winter hat and gold sash after restoring connectivity. No schedule side effects.
 
 Physical airplane mode, native builds, other browsers, complete assistive technology coverage and human review remain open. No new playable regions or claims of course completion. Follow-ups include approved multi-city presentation, curricular review, migration and reward decisions before A1 expansion. Rejected synthetic recordings remain isolated fixtures pending AUD-002.
+
+Review and merge: CI run 53185269899 passed; registry, unequal chapter domain fixtures, canonical completion checks, content inventory, first-check and assistance guards, backward-compatible save fixture and existing regression coverage reviewed. Owner authorized merge. Codex's documented semantic comparison and prepared Chrome verification accepted for internal prototype; browser checks not independently rerun. Sofia remains the only playable chapter; presentation, cross-chapter navigation and rewards require A1-001 decisions. Human language, pedagogy, assessment, typography, pronunciation and wider accessibility/native-device review remain outstanding. AUD-002 is still a publication blocker.
