@@ -1,7 +1,19 @@
 import 'learning.dart';
 import 'study_catalog.dart';
 
-typedef Round = ({Exercise exercise, List<Letter> letters});
+class Round {
+  Round._({required this.exercise, List<Letter> letters = const [], this.entry})
+    : letters = List.unmodifiable(letters);
+  final Exercise exercise;
+  final List<Letter> letters;
+  final StudyEntry? entry;
+  final int revision = StudyCatalog.revision;
+  List<String> get targets => [
+    for (final l in letters) l.id,
+    if (entry != null) entry!.id,
+  ];
+}
+
 Copy _bg(String value) => (value, value);
 
 /// Use actual word membership, never invert ambiguous Latin spellings.
@@ -12,7 +24,7 @@ Round spot(Letter l) {
     ...alphabet.take(index),
   ].where((x) => !l.example.contains(x.lower)).take(2).toList();
   final choices = [...others]..insert(index % 3, l);
-  return (
+  return Round._(
     letters: [l],
     exercise: Exercise(
       'spot.${l.id}',
@@ -35,7 +47,7 @@ Round spot(Letter l) {
 
 final impostors = List<Round>.unmodifiable([
   for (final l in alphabet.where((l) => l.group == LetterGroup.lookalikes))
-    (
+    Round._(
       letters: [l],
       exercise: Exercise(
         'decode.${l.id}',
@@ -58,22 +70,24 @@ List<Round> pairs(List<Letter> group) {
     final set = group.skip(i).take(3).toList();
     if (set.length == 1) set.add(group.first);
     final ordered = [...set.skip(1), set.first];
-    rounds.add((
-      letters: set,
-      exercise: Exercise(
-        'pair.${set.first.id}',
-        TaskKind.match,
-        stems: [for (final l in set) l.upper],
-        prompt: (
-          'Tap the lowercase partner for each capital in turn.',
-          'Elige la minúscula de cada mayúscula por orden.',
+    rounds.add(
+      Round._(
+        letters: set,
+        exercise: Exercise(
+          'pair.${set.first.id}',
+          TaskKind.match,
+          stems: [for (final l in set) l.upper],
+          prompt: (
+            'Tap the lowercase partner for each capital in turn.',
+            'Elige la minúscula de cada mayúscula por orden.',
+          ),
+          hint: ('Check each pair.', 'Comprueba cada pareja.'),
+          why: _bg(set.map((l) => '${l.upper} ${l.lower}').join(' · ')),
+          options: [for (final l in ordered) (id: l.id, label: _bg(l.lower))],
+          answer: [for (final l in set) l.id],
         ),
-        hint: ('Check each pair.', 'Comprueba cada pareja.'),
-        why: _bg(set.map((l) => '${l.upper} ${l.lower}').join(' · ')),
-        options: [for (final l in ordered) (id: l.id, label: _bg(l.lower))],
-        answer: [for (final l in set) l.id],
       ),
-    ));
+    );
   }
   return rounds;
 }
@@ -84,8 +98,8 @@ Round recall(StudyEntry item, {bool sign = false}) {
     ...entries.skip(i + 1),
     ...entries.take(i),
   ].take(2).toList()..insert(i % 3, item);
-  return (
-    letters: const [],
+  return Round._(
+    entry: item,
     exercise: Exercise(
       'recall.${item.id}',
       TaskKind.choice,

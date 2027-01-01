@@ -176,11 +176,14 @@ void main() {
         await tap('Spot a letter');
         await choose('letter.413');
         await tap('Check');
+        final missed = p.revision['letter.412']!;
+        expect(missed.stage, 0);
         await tap('Try again');
         await choose('letter.412');
         await tap('Check');
         await tap('Next');
         await tap('Back to alphabet');
+        expect(p.revision['letter.412'], same(missed));
         await tap('Match letter pairs');
         for (final id in ['letter.412', 'letter.41d', 'letter.420']) {
           await choose(id);
@@ -188,11 +191,19 @@ void main() {
         await tap('Check');
         await tap('Next');
         await tap('Back to alphabet');
+        expect(p.revision['letter.41d']!.stage, 1);
+        expect(p.revision['letter.420']!.stage, 1);
+        await tap('Decode lookalikes');
+        await choose('letter.413');
+        await tap('Check');
+        expect(p.revision['letter.412'], isNot(same(missed)));
+        await tap('Back to alphabet');
         await tap('Read Sofia signs');
         expect(find.text('МЕТРО'), findsOneWidget);
         await choose('sofia.metro');
         await tap('Check');
         await tap('Next');
+        expect(p.revision['sofia.metro']!.stage, 1);
         expect(p.study.count, 3);
         expect(rig.players, isEmpty);
         expect(p.rewards.xp, 0);
@@ -217,9 +228,11 @@ void main() {
       await search('voda');
       await tap('Reveal meaning');
       expect(find.textContaining('agua'), findsWidgets);
+      expect(p.revision.plan().fresh, hasLength(54));
       await tap('Practice these cards');
       await hit(t, find.byKey(const ValueKey('sofia.water')));
       await tap('Check');
+      expect(p.revision['sofia.water']!.stage, 1);
       await tap('Back to cards');
       await tap('Back to Study');
       await tap('Phrasebook');

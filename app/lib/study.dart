@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'revision.dart';
 import 'package:flutter/material.dart';
 import 'audio_controller.dart';
 import 'audio_widgets.dart';
@@ -10,7 +12,9 @@ import 'study_catalog.dart';
 import 'study_practice.dart';
 import 'theme.dart';
 
-enum StudySection { home, alphabet, vocabulary, phrases, listening }
+part 'review.dart';
+
+enum StudySection { home, alphabet, vocabulary, phrases, listening, review }
 
 const _bg = Locale('bg');
 
@@ -39,6 +43,7 @@ class Study extends StatelessWidget {
         s.phraseIntro,
       ),
       StudySection.listening: (Icons.headphones, s.studyAudio, s.demoIntro),
+      StudySection.review: (Icons.history, s.review, s.reviewIntro),
     };
     if (section == StudySection.home) {
       return Column(
@@ -95,7 +100,6 @@ class Study extends StatelessWidget {
             ),
           ),
           Planned(Icons.auto_stories_outlined, s.grammar),
-          Planned(Icons.history, s.review),
         ],
       );
     }
@@ -118,18 +122,22 @@ class Study extends StatelessWidget {
         else ...[
           Text(s.unreviewed),
           Text(s.noRecording),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(s.latinAid),
-            subtitle: Text(s.latinNote),
-            value: p.study.latin,
-            onChanged: (v) => p.update(() => p.study.latin = v),
-          ),
-          Space.gap,
-          if (section == StudySection.alphabet)
-            _Alphabet(p)
-          else
-            _Dictionary(p, section == StudySection.vocabulary),
+          if (section == StudySection.review)
+            _Review(p, () => open(StudySection.home))
+          else ...[
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(s.latinAid),
+              subtitle: Text(s.latinNote),
+              value: p.study.latin,
+              onChanged: (v) => p.update(() => p.study.latin = v),
+            ),
+            Space.gap,
+            if (section == StudySection.alphabet)
+              _Alphabet(p)
+            else
+              _Dictionary(p, section == StudySection.vocabulary),
+          ],
         ],
       ],
     );
@@ -615,7 +623,8 @@ class _DictionaryState extends State<_Dictionary> {
 }
 
 class _Quiz extends StatefulWidget {
-  const _Quiz(this.p, this.rounds, this.exit, this.back);
+  const _Quiz(this.p, this.rounds, this.exit, this.back, {this.finishReview});
+  final VoidCallback? finishReview;
   final Preferences p;
   final List<Round> rounds;
   final VoidCallback exit;
@@ -626,6 +635,11 @@ class _Quiz extends StatefulWidget {
 
 class _QuizState extends State<_Quiz> {
   final writing = TextEditingController();
+  late Observation observation = Observation(widget.rounds.first);
+  final misses = <String>[];
+  int generation = 0;
+  bool summary = false;
+  bool get reviewing => widget.finishReview != null;
   int index = 0;
   List<String> input = [];
   bool checked = false;
@@ -636,12 +650,26 @@ class _QuizState extends State<_Quiz> {
     super.dispose();
   }
 
-  void reset(int next) {
+  void reset(int next, {bool retry = false}) {
+    generation++;
+    if (!retry) {
+      if (reviewing && next == widget.rounds.length) {
+        setState(() => summary = true);
+        revealTop();
+        return;
+      }
+      next %= widget.rounds.length;
+      observation = Observation(widget.rounds[next]);
+    }
     setState(() {
       index = next;
       input = [];
       checked = false;
     });
+    revealTop();
+  }
+
+  void revealTop() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) Scrollable.ensureVisible(anchor.currentContext!);
     });
@@ -652,6 +680,65 @@ class _QuizState extends State<_Quiz> {
     final s = AppLocalizations.of(context)!;
     final lang = widget.p.instruction;
     final copy = lookupAppLocalizations(Locale(lang));
+    if (summary) {
+      final total = widget.rounds.length;
+      return Column(
+        key: anchor,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              s.revDone,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+          Text('${s.revCount} · $total'),
+          Text('${s.revRight} · ${total - misses.length}'),
+          Text('${s.revAgain} · ${misses.length}'),
+          for (final id in misses) Text(reviewCards[id]!.label, locale: _bg),
+          Space.gap,
+          FilledButton(onPressed: widget.finishReview, child: Text(s.finish)),
+          TextButton(onPressed: widget.exit, child: Text(s.revMore)),
+        ],
+      );
+    }
+    final turn = generation;
+    bool active() => mounted && generation == turn;
+    void submit({bool skip = false}) {
+      if (!active() || checked) return;
+      final r = observation.round;
+      if (!skip && !r.exercise.ready(input)) return;
+      if (!observation.used) {
+        final p = widget.p;
+        if (!p.revision.observe(
+          observation,
+          skip ? const [] : input,
+          skip: skip,
+        )) {
+          return;
+        }
+        if (reviewing && (skip || !r.exercise.correct(input))) {
+          misses.add(r.targets.single);
+        }
+        if (observation.changed ||
+            r.letters.any((l) => !p.study.practiced(l))) {
+          p.update(() {
+            if (!skip) {
+              for (final l in r.letters) {
+                p.study.record(l);
+              }
+            }
+          });
+        }
+      }
+      setState(() {
+        if (skip) input = [];
+        checked = true;
+        generation++;
+      });
+    }
+
     final round = widget.rounds[index];
     final e = round.exercise;
     final correct = checked && e.correct(input);
@@ -665,16 +752,9 @@ class _QuizState extends State<_Quiz> {
           liveRegion: true,
           child: Text('${index + 1} / ${widget.rounds.length}'),
         ),
-        ...exerciseInput(
-          e,
-          s,
-          Theme.of(context),
-          lang,
-          writing,
-          input,
-          (v) => setState(() => input = v),
-          locked: checked,
-        ),
+        ...exerciseInput(e, s, Theme.of(context), lang, writing, input, (v) {
+          if (active() && !checked) setState(() => input = v);
+        }, locked: checked),
         if (!checked && e.kind == TaskKind.match)
           TextButton(
             onPressed: input.isEmpty ? null : () => setState(() => input = []),
@@ -693,33 +773,46 @@ class _QuizState extends State<_Quiz> {
               ),
             ),
           ),
+        if (checked && reviewing && widget.p.study.latin)
+          Text('${s.latinForm} · ${transliterate(e.context)}'),
         FilledButton(
           onPressed: checked
-              ? () =>
-                    reset(correct ? (index + 1) % widget.rounds.length : index)
-              : !e.ready(input)
-              ? null
-              : () {
-                  setState(() => checked = true);
-                  if (round.letters.isNotEmpty) {
-                    widget.p.update(() {
-                      for (final l in round.letters) {
-                        widget.p.study.record(l);
-                      }
-                    });
+              ? () {
+                  if (!active()) return;
+                  if (correct) {
+                    reset(index + 1);
+                  } else {
+                    reset(index, retry: true);
                   }
-                },
+                }
+              : e.ready(input)
+              ? () => submit()
+              : null,
           child: Text(
             !checked
                 ? s.check
                 : !correct
                 ? s.retry
                 : last
-                ? s.repeatSet
+                ? (reviewing ? s.revSummary : s.repeatSet)
                 : s.nextItem,
           ),
         ),
-        if (checked && correct && last)
+        if (reviewing) ...[
+          if (!checked && !observation.used)
+            TextButton(
+              onPressed: () => submit(skip: true),
+              child: Text(s.revSkip),
+            ),
+          if (!correct && (checked || observation.used))
+            TextButton(
+              onPressed: () {
+                if (active()) reset(index + 1);
+              },
+              child: Text(last ? s.revSummary : s.revContinue),
+            ),
+          Text(s.revLeave),
+        ] else if (checked && correct && last)
           TextButton(onPressed: widget.exit, child: Text(s.finish)),
       ],
     );
