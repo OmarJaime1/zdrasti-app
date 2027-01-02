@@ -148,17 +148,18 @@ void main() {
       expect((tool.inventory(sofiaChapter.id)['worlds'] as List), hasLength(1));
       expect(() => tool.inventory('missing'), throwsFormatException);
       expect(course.worlds.map((w) => w.level), Level.values);
-      expect(course.chapters.length, 1);
-      expect(course.lessons.length, 6);
+      expect(course.chapters.length, 2);
+      expect(course.lessons.length, 11);
       expect(sofiaChapter.publishable, false);
       expect(sofiaChapter.assessment, same(sofiaCheck));
       expect(sofiaCheck.items.length, 10);
-      expect(course.lessons.values.expand((l) => l.items).length, 25);
+      expect(sofiaChapter.pack.lessons.expand((l) => l.items).length, 25);
       expect(sofiaChapter.audio.length, 5);
       expect(alphabet.length, 30);
-      expect(entries.length, 24);
-      expect(reviewCards.length, 54);
-      expect(course.lessons.keys, sequence);
+      expect(sofiaEntries.length, 24);
+      expect(entries.length, 35);
+      expect(reviewCards.length, 65);
+      expect(sofiaChapter.pack.lessons.map((l) => l.id), sequence);
       for (final l in chapterLessons) {
         expect(course.lessons[l.id], same(l));
         expect(l.revision, 1);
@@ -455,7 +456,10 @@ void main() {
       expect(p.attempt!.independent, false);
       expect(p.latest!.responses, hasLength(10));
       expect(p.assessment!.index, 1);
-      expect(p.revision.plan().fresh, isEmpty);
+      expect(
+        p.revision.plan().fresh.map((c) => c.id),
+        plovdivEntries.map((e) => e.id),
+      );
       p.update(() {});
       await p.saved;
       final current = jsonDecode(store.raw!) as Map;

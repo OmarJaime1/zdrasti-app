@@ -2,7 +2,7 @@ import 'learning.dart';
 
 enum LetterGroup { familiar, lookalikes, discoveries }
 
-enum Topic { greetings, places, transport, food, polite }
+enum Topic { greetings, places, transport, food, polite, numbers, shopping }
 
 class Letter {
   const Letter(
@@ -384,7 +384,7 @@ const alphabet = [
     ),
   ),
 ];
-const entries = [
+const sofiaEntries = [
   StudyEntry(
     'sofia.hello',
     Topic.greetings,
@@ -594,6 +594,99 @@ const entries = [
   ),
 ];
 
+const plovdivEntries = [
+  StudyEntry(
+    'plovdiv.seven',
+    Topic.numbers,
+    'седем',
+    ('seven', 'siete'),
+    ('Read stall number 7.', 'Lee el número del puesto 7.'),
+  ),
+  StudyEntry(
+    'plovdiv.eight',
+    Topic.numbers,
+    'осем',
+    ('eight', 'ocho'),
+    ('Look for table 8.', 'Busca la mesa 8.'),
+  ),
+  StudyEntry(
+    'plovdiv.ten',
+    Topic.numbers,
+    'десет',
+    ('ten', 'diez'),
+    ('Count up to ten.', 'Cuenta hasta diez.'),
+  ),
+  StudyEntry(
+    'plovdiv.price',
+    Topic.shopping,
+    'цена',
+    ('price', 'precio'),
+    (
+      'Look above an amount on a label.',
+      'Busca la palabra sobre el importe en una etiqueta.',
+    ),
+  ),
+  StudyEntry(
+    'plovdiv.amount',
+    Topic.shopping,
+    'две евро',
+    ('two euros', 'dos euros'),
+    ('Read an example price aloud.', 'Lee en voz alta un precio de ejemplo.'),
+  ),
+  StudyEntry(
+    'plovdiv.apple',
+    Topic.shopping,
+    'ябълка',
+    ('apple', 'manzana'),
+    ('Ask for one with една ябълка.', 'Para pedir una, di една ябълка.'),
+  ),
+  StudyEntry(
+    'plovdiv.apples',
+    Topic.shopping,
+    'Две ябълки, моля.',
+    ('Two apples, please.', 'Dos manzanas, por favor.'),
+    ('Use две with the plural ябълки.', 'Usa две con el plural ябълки.'),
+  ),
+  StudyEntry(
+    'plovdiv.pears',
+    Topic.shopping,
+    'три круши',
+    ('three pears', 'tres peras'),
+    (
+      'Name the quantity before the fruit.',
+      'Di la cantidad antes de la fruta.',
+    ),
+  ),
+  StudyEntry(
+    'plovdiv.tea',
+    Topic.food,
+    'чай',
+    ('tea', 'té'),
+    ('Order one with един чай.', 'Pide uno con един чай.'),
+  ),
+  StudyEntry(
+    'plovdiv.coffee',
+    Topic.food,
+    'Едно кафе, моля.',
+    ('One coffee, please.', 'Un café, por favor.'),
+    (
+      'Use едно with the neuter word кафе.',
+      'Usa едно con el sustantivo neutro кафе.',
+    ),
+  ),
+  StudyEntry(
+    'plovdiv.bill',
+    Topic.food,
+    'Сметката, моля.',
+    ('The bill, please.', 'La cuenta, por favor.'),
+    (
+      'Ask politely when you are ready to pay.',
+      'Pídela con cortesía cuando quieras pagar.',
+    ),
+  ),
+];
+const entries = [...sofiaEntries, ...plovdivEntries];
+
 const _upper = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ';
 final _latin = {for (final l in alphabet) l.lower: l.latin};
 
@@ -644,7 +737,8 @@ List<StudyEntry> lookup(String query, Topic? topic, String lang) {
 abstract final class StudyCatalog {
   static const revision = 1,
       review = 'draft',
-      source = 'A1_SOFIA_CURRICULUM.md · STD-001';
+      source =
+          'A1_SOFIA_CURRICULUM.md · STD-001 / A1_PLOVDIV_CURRICULUM.md · A1-001';
   static void validate(List<Letter> letters, List<StudyEntry> items) {
     final ids = <String>{};
     if (letters.map((l) => l.upper).join() != _upper ||
@@ -663,7 +757,7 @@ abstract final class StudyCatalog {
         items.any(
           (e) =>
               !ids.add(e.id) ||
-              !RegExp(r'^sofia\.[a-z]+$').hasMatch(e.id) ||
+              !RegExp(r'^[a-z][a-z0-9_]*\.[a-z]+$').hasMatch(e.id) ||
               e.bg.isEmpty ||
               e.latin.isEmpty ||
               !e.meaning.complete ||

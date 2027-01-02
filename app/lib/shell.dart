@@ -104,9 +104,24 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (scroll.hasClients) scroll.jumpTo(0);
   }
 
+  void resumeSaved() {
+    final p = widget.preferences;
+    final g = graphForLesson(p.attempt?.lesson.id);
+    final node = g?.stopFor(p.attempt?.lesson.id);
+    if (g == null ||
+        node == null ||
+        !course.eligible(node.id, p.progress.done)) {
+      return;
+    }
+    p.update(() => p.progress = p.progress.enter(g).select(node));
+    if (scroll.hasClients) scroll.jumpTo(0);
+    openLesson(node);
+  }
+
   Future<void> openCheck(bool review) async {
     final p = widget.preferences;
-    if (!p.canAssess ||
+    if (p.progress.graph.chapter.assessment == null ||
+        !p.canAssess ||
         !DemoPack.supports(widget.pack, p.instruction) ||
         (review && p.latest == null)) {
       return;
@@ -133,11 +148,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (!DemoPack.supports(widget.pack, p.instruction)) return;
     if (!node.completable ||
         !p.progress.eligible(node) ||
-        !identical(atlas.nodes[node.id], node)) {
+        !identical(p.progress.graph.nodes[node.id], node)) {
       return;
     }
     final target = course.lessons[node.content]!;
-    if (p.attempt != null && p.attempt!.lesson != target) {
+    final previous = p.attempt;
+    if (previous != null && previous.lesson != target) {
       final s = AppLocalizations.of(context)!;
       final replace = await showDialog<bool>(
         context: context,
@@ -157,7 +173,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           ],
         ),
       );
-      if (!mounted || replace != true) return;
+      if (!mounted ||
+          replace != true ||
+          !identical(p.attempt, previous) ||
+          !p.progress.eligible(node)) {
+        return;
+      }
     }
     setState(() => gain = null);
     if (p.attempt?.lesson != target) {
@@ -223,6 +244,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         preferences: p,
         navigate: navigate,
         offline: companion.offline,
+        resumeSaved: resumeSaved,
         onLesson: DemoPack.supports(widget.pack, p.instruction)
             ? openLesson
             : null,

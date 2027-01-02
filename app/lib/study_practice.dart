@@ -93,11 +93,11 @@ List<Round> pairs(List<Letter> group) {
 }
 
 Round recall(StudyEntry item, {bool sign = false}) {
-  final i = entries.indexOf(item);
-  final alternatives = [
-    ...entries.skip(i + 1),
-    ...entries.take(i),
-  ].take(2).toList()..insert(i % 3, item);
+  // Keep the original distractors and their order stable across additions.
+  final pool = sofiaEntries.contains(item) ? sofiaEntries : plovdivEntries;
+  final i = pool.indexOf(item);
+  final alternatives = [...pool.skip(i + 1), ...pool.take(i)].take(2).toList()
+    ..insert(i % 3, item);
   return Round._(
     entry: item,
     exercise: Exercise(

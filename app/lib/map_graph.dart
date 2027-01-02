@@ -4,6 +4,7 @@ import 'learning.dart';
 import 'course.dart';
 import 'curriculum.dart';
 import 'sofia_ids.dart';
+import 'plovdiv.dart' show numbersId, pricesId, shopId, cafeId, marketId;
 export 'sofia_ids.dart';
 
 enum Region {
@@ -37,6 +38,10 @@ enum CopyKey {
   tram,
   guardian,
   dog,
+  numbers,
+  prices,
+  shop,
+  cafe,
 }
 
 class Stop {
@@ -50,6 +55,7 @@ class Stop {
     this.planned = false,
     this.content,
     this.destination,
+    this.chapterId,
     this.from,
     this.bend,
   });
@@ -60,13 +66,13 @@ class Stop {
   final Offset position;
   final List<String> requires;
   final bool planned;
-  final String? content, from;
+  final String? content, from, chapterId;
   final Region? destination;
   final Offset? bend;
   bool get completable => kind == StopKind.lesson || kind == StopKind.guardian;
 }
 
-final stops = List<Stop>.unmodifiable([
+final _overviews = List<Stop>.unmodifiable([
   Stop(
     'world.a1',
     Region.country,
@@ -122,6 +128,7 @@ final stops = List<Stop>.unmodifiable([
     CopyKey.sofia,
     Offset(.19, .54),
     destination: Region.chapter,
+    chapterId: sofiaChapter.id,
   ),
   Stop(
     'chapter.plovdiv',
@@ -129,7 +136,8 @@ final stops = List<Stop>.unmodifiable([
     StopKind.city,
     CopyKey.plovdiv,
     Offset(.5, .71),
-    planned: true,
+    destination: Region.chapter,
+    chapterId: plovdivChapter.id,
   ),
   Stop(
     'chapter.varna',
@@ -139,7 +147,10 @@ final stops = List<Stop>.unmodifiable([
     Offset(.81, .37),
     planned: true,
   ),
-  for (final location in sofiaChapter.route) _pin(location),
+]);
+final stops = List<Stop>.unmodifiable([
+  ..._overviews,
+  for (final location in sofiaChapter.route) _pin(sofiaChapter, location),
   Stop(
     'sofia.dog',
     Region.chapter,
@@ -157,8 +168,13 @@ final stops = List<Stop>.unmodifiable([
 ]);
 
 // Visual adapter only. Curriculum owns content, order and prerequisites.
-Stop _pin(Location location) {
+Stop _pin(Chapter chapter, Location location) {
   const art = {
+    numbersId: (CopyKey.numbers, Offset(.15, .43), null),
+    pricesId: (CopyKey.prices, Offset(.30, .78), Offset(.15, .70)),
+    shopId: (CopyKey.shop, Offset(.53, .48), Offset(.42, .64)),
+    cafeId: (CopyKey.cafe, Offset(.78, .76), Offset(.65, .66)),
+    marketId: (CopyKey.guardian, Offset(.84, .29), Offset(.87, .53)),
     helloId: (CopyKey.hello, Offset(.13, .36), null),
     metroId: (CopyKey.metro, Offset(.19, .79), Offset(.19, .58)),
     parkId: (CopyKey.park, Offset(.42, .55), Offset(.34, .72)),
@@ -173,9 +189,7 @@ Stop _pin(Location location) {
   return Stop(
     location.stop,
     Region.chapter,
-    location.stop == sofiaChapter.guardian
-        ? StopKind.guardian
-        : StopKind.lesson,
+    location.stop == chapter.guardian ? StopKind.guardian : StopKind.lesson,
     key,
     point,
     content: location.lesson.id,
@@ -203,6 +217,8 @@ class MapGraph {
     for (final n in source) {
       if (n.id.isEmpty ||
           !valid(n.position) ||
+          (n.chapterId != null &&
+              !this.registry.chapters.containsKey(n.chapterId)) ||
           (n.bend != null && !valid(n.bend!)) ||
           (n.completable != (n.content != null)) ||
           (n.content != null && this.registry.stopFor(n.content) != n.id) ||
@@ -241,8 +257,17 @@ class MapGraph {
 
 final atlas = MapGraph(stops);
 
+final plovdivAtlas = MapGraph([
+  ..._overviews,
+  for (final location in plovdivChapter.route) _pin(plovdivChapter, location),
+], chapterId: plovdivChapter.id);
+final cityGraphs = Map<String, MapGraph>.unmodifiable({
+  for (final g in [atlas, plovdivAtlas]) g.chapter.id: g,
+});
+MapGraph? graphForLesson(Object? lesson) =>
+    cityGraphs.values.where((g) => g.stopFor(lesson) != null).firstOrNull;
 final route = atlas.route;
-Stop? stopFor(Object? content) => atlas.stopFor(content);
+Stop? stopFor(Object? content) => graphForLesson(content)?.stopFor(content);
 
 class MapProgress {
   const MapProgress._(this.region, this.selected, this.done, this._graph);
@@ -259,6 +284,39 @@ class MapProgress {
   final String selected;
   final Set<String> done;
   Stop get current => graph.nodes[selected]!;
+  bool get isPlovdiv => graph.chapter.id == plovdivChapter.id;
+  int get total => graph.route.length - 1;
+  Stop get guardian => graph.nodes[graph.chapter.guardian]!;
+  MapProgress enter(MapGraph target) {
+    if (!identical(graph.registry, target.registry)) return this;
+    final start = MapProgress._(
+      Region.chapter,
+      target.route.first.id,
+      done,
+      target,
+    );
+    return start.select(start.next);
+  }
+
+  MapProgress resetChapter() {
+    final remaining = Set<String>.unmodifiable(
+      done.difference(graph.route.map((n) => n.id).toSet()),
+    );
+    return MapProgress._(
+      region,
+      region == Region.chapter ? graph.route.first.id : selected,
+      remaining,
+      _graph,
+    );
+  }
+
+  String? cityCount(Stop city) {
+    final c = graph.registry.chapters[city.chapterId];
+    if (c == null) return null;
+    final regular = c.route.where((n) => n.stop != c.guardian);
+    return '${regular.where((n) => done.contains(n.stop)).length}/${regular.length}';
+  }
+
   bool get finished => done.contains(graph.chapter.guardian);
   int get count => graph.route
       .where((n) => n.kind == StopKind.lesson && done.contains(n.id))
@@ -270,6 +328,10 @@ class MapProgress {
   Availability status(Stop n) {
     if (!identical(graph.nodes[n.id], n)) return Availability.locked;
     if (n.planned) return Availability.planned;
+    if (n.chapterId != null &&
+        done.contains(graph.registry.chapters[n.chapterId]?.guardian)) {
+      return Availability.completed;
+    }
     if (n.completable
         ? !graph.registry.eligible(n.id, done)
         : !done.containsAll(n.requires)) {
@@ -284,12 +346,17 @@ class MapProgress {
       status(n) == Availability.available ||
       status(n) == Availability.completed;
   MapProgress select(Stop n) => identical(graph.nodes[n.id], n)
-      ? MapProgress._(n.region, n.id, done, _graph)
+      ? MapProgress._(n.region, n.id, done, cityGraphs[n.chapterId] ?? _graph)
       : this;
   MapProgress go(Region target) => select(
     target == Region.chapter
         ? next
-        : graph.inRegion(target).where(eligible).firstOrNull ?? next,
+        : graph
+                  .inRegion(target)
+                  .where((n) => n.chapterId == graph.chapter.id)
+                  .firstOrNull ??
+              graph.inRegion(target).where(eligible).firstOrNull ??
+              next,
   );
   MapProgress complete(Completion result) {
     final updated = graph.registry.complete(graph.chapter.id, done, result);
@@ -302,9 +369,19 @@ class MapProgress {
     'version': 2,
     'region': region == Region.chapter ? graph.chapter.id : region.id,
     'selected': selected,
+    if (region != Region.chapter && isPlovdiv) 'chapter': graph.chapter.id,
     'done': graph.registry.encode(done),
   };
   static MapProgress restore(Object? raw, {MapGraph? graph}) {
+    if (graph == null && raw is Map && raw['version'] == 2) {
+      final region = raw['region'];
+      final id = region == Region.world.id
+          ? atlas.nodes[raw['selected']]?.chapterId ?? raw['chapter']
+          : region == Region.country.id
+          ? raw['chapter']
+          : region;
+      if (id == plovdivChapter.id) graph = plovdivAtlas;
+    }
     final initial = graph == null
         ? const MapProgress()
         : MapProgress.forGraph(graph);

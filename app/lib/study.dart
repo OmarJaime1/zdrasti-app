@@ -523,6 +523,8 @@ class _DictionaryState extends State<_Dictionary> {
       Topic.transport: s.transportTopic,
       Topic.food: s.foodTopic,
       Topic.polite: s.politeTopic,
+      Topic.numbers: s.numbersTopic,
+      Topic.shopping: s.shoppingTopic,
     };
     final text = Theme.of(context).textTheme;
     return Column(

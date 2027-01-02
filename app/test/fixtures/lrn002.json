@@ -1,0 +1,518 @@
+{
+  "study": {
+    "schema": 1,
+    "revision": 1,
+    "latin": true,
+    "letters": [
+      "letter.410"
+    ]
+  },
+  "revision": {
+    "schema": 1,
+    "policy": 1,
+    "rows": {
+      "letter.410": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.411": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.412": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.413": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.414": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.415": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.416": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.417": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.418": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.419": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.41a": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.41b": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.41c": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.41d": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.41e": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.41f": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.420": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.421": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.422": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.423": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.424": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.425": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.426": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.427": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.428": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.429": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.42a": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.42c": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.42e": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "letter.42f": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.hello": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.friend": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.name": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.excuse": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.please": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.thanks": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.where": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.location": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.politemetro": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.left": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.right": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.straight": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.here": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.park": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.metro": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.stop": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.tram": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.ticket": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.one": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.pastry": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.banitsa": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.water": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.drink": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      },
+      "sofia.price": {
+        "revision": 1,
+        "stage": 1,
+        "last": 1738368000000,
+        "due": 1738454400000,
+        "correct": true
+      }
+    }
+  },
+  "map": {
+    "version": 2,
+    "region": "bg.a1.sofia",
+    "selected": "sofia.park",
+    "done": {
+      "sofia.neighbors": 1,
+      "sofia.metro": 1,
+      "sofia.park": 1,
+      "sofia.tram": 1,
+      "sofia.bakery": 1,
+      "sofia.guardian": 1
+    }
+  },
+  "rewards": {
+    "version": 1,
+    "milestones": [
+      "sofia.neighbors",
+      "sofia.metro",
+      "sofia.park",
+      "sofia.tram",
+      "sofia.bakery",
+      "sofia.guardian"
+    ]
+  },
+  "attempt": {
+    "schema": 1,
+    "lesson": "sofia.practice.park",
+    "revision": 1,
+    "item": "fork",
+    "solved": [],
+    "input": [
+      "right"
+    ],
+    "checked": false,
+    "evidence": {
+      "version": 1,
+      "closed": [
+        "fork"
+      ]
+    }
+  },
+  "assessment": {
+    "schema": 1,
+    "assessment": "sofia.independent",
+    "form": "sofia.walk",
+    "revision": 1,
+    "finished": false,
+    "rows": [
+      {
+        "id": "counter",
+        "skip": true
+      }
+    ],
+    "current": "station",
+    "input": []
+  },
+  "latestAssessment": {
+    "schema": 1,
+    "assessment": "sofia.independent",
+    "form": "sofia.walk",
+    "revision": 1,
+    "finished": true,
+    "rows": [
+      {
+        "id": "counter",
+        "skip": true
+      },
+      {
+        "id": "station",
+        "skip": true
+      },
+      {
+        "id": "crossing",
+        "skip": true
+      },
+      {
+        "id": "fare",
+        "skip": true
+      },
+      {
+        "id": "drink",
+        "skip": true
+      },
+      {
+        "id": "introduce",
+        "skip": true
+      },
+      {
+        "id": "opening",
+        "skip": true
+      },
+      {
+        "id": "turn",
+        "skip": true
+      },
+      {
+        "id": "signs",
+        "skip": true
+      },
+      {
+        "id": "snack",
+        "skip": true
+      }
+    ],
+    "current": null,
+    "input": []
+  },
+  "outfit": {
+    "fur": "fur.cocoa",
+    "sash": "sash.sofia_gold",
+    "head": "head.winter"
+  },
+  "ui": "en",
+  "instruction": "en",
+  "mode": "system",
+  "motion": "on",
+  "winter": false,
+  "speech": 0.4,
+  "muteSpeech": false,
+  "musicEnabled": false,
+  "music": 0.6,
+  "effects": 0.6,
+  "muteMusic": false,
+  "muteEffects": true
+}

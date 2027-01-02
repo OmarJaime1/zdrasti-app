@@ -14,6 +14,7 @@ class Adventure extends StatefulWidget {
     super.key,
     required this.preferences,
     required this.navigate,
+    required this.resumeSaved,
     required this.onLesson,
     required this.onCheck,
     required this.offline,
@@ -22,6 +23,7 @@ class Adventure extends StatefulWidget {
   });
   final Preferences preferences;
   final ValueChanged<Region> navigate;
+  final VoidCallback resumeSaved;
   final ValueChanged<Stop>? onLesson;
   final ValueChanged<bool> onCheck;
   final bool offline;
@@ -54,12 +56,14 @@ class _AdventureState extends State<Adventure> {
 
   Future<void> reset() async {
     final s = AppLocalizations.of(context)!;
+    final progress = p.progress;
+    final city = progress.isPlovdiv ? s.plovdiv : s.city;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: Text(s.resetMap),
-        content: Text(s.resetNote),
+        title: Text('${s.resetMap} · $city'),
+        content: Text(progress.isPlovdiv ? s.resetPlovdiv : s.resetNote),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -72,16 +76,11 @@ class _AdventureState extends State<Adventure> {
         ],
       ),
     );
-    if (mounted && confirmed == true) {
+    if (mounted && confirmed == true && identical(progress, p.progress)) {
       widget.dismissGain();
       list = false;
       jump++;
-      p.update(() {
-        p.progress = const MapProgress();
-        p.attempt = null;
-        p.assessment = null;
-        p.latest = null;
-      });
+      p.resetChapter();
       Scrollable.ensureVisible(context, alignment: 0);
     }
   }
@@ -92,16 +91,25 @@ class _AdventureState extends State<Adventure> {
     final t = Theme.of(context);
     final progress = p.progress;
     final region = progress.region;
+    final pl = progress.isPlovdiv;
+    final saved = graphForLesson(p.attempt?.lesson.id);
+    final local = progress.graph.stopFor(p.attempt?.lesson.id);
+    final savedElsewhere = saved != null && saved != progress.graph;
     final node = progress.current;
     final names = {
       Region.country: s.country,
       Region.world: s.world,
-      Region.chapter: s.city,
+      Region.chapter: pl ? s.plovdiv : s.city,
     };
     final status = progress.status(node);
     final description = switch (node.copy) {
       CopyKey.a1 => s.gateway,
-      CopyKey.sofia => s.chapter,
+      CopyKey.sofia => s.sofiaIntro,
+      CopyKey.plovdiv => s.plovdivIntro,
+      CopyKey.numbers ||
+      CopyKey.prices ||
+      CopyKey.shop ||
+      CopyKey.cafe ||
       CopyKey.hello ||
       CopyKey.park ||
       CopyKey.food ||
@@ -110,19 +118,24 @@ class _AdventureState extends State<Adventure> {
         widget.onLesson == null
             ? s.packMissing
             : status == Availability.locked
-            ? '${s.beforeStop} · ${atlas.nodes[node.from]!.title(s)}'
+            ? '${s.beforeStop} · ${progress.graph.nodes[node.from]!.title(s)}'
             : course.lessons[node.content]!.objective.goal.inLanguage(
                 p.instruction,
               ),
       CopyKey.culture => s.cultureNote,
       CopyKey.guardian =>
-        status == Availability.locked ? s.guardianLocked : s.guardianNote,
+        pl
+            ? (status == Availability.locked ? s.marketLocked : s.marketNote)
+            : status == Availability.locked
+            ? s.guardianLocked
+            : s.guardianNote,
       CopyKey.dog => s.dogNote,
       _ => s.upcoming,
     };
     final action = switch (node.kind) {
       StopKind.gateway => s.openWorld,
-      StopKind.city => s.openCity,
+      StopKind.city =>
+        node.copy == CopyKey.plovdiv ? s.openPlovdiv : s.openCity,
       StopKind.lesson =>
         status == Availability.completed ? s.replaySample : s.startSample,
       StopKind.guardian =>
@@ -161,6 +174,8 @@ class _AdventureState extends State<Adventure> {
               child: Text(node.title(s), style: t.textTheme.titleLarge),
             ),
             const SizedBox(height: 8),
+            if (node.copy == CopyKey.sofia)
+              Text(s.chapter, style: t.textTheme.titleMedium),
             Text(description),
             if (progress.eligible(node) && action != null) ...[
               Space.gap,
@@ -171,6 +186,7 @@ class _AdventureState extends State<Adventure> {
                 child: Text(action),
               ),
               if (node.kind == StopKind.guardian &&
+                  progress.graph.chapter.assessment != null &&
                   p.canAssess &&
                   widget.onLesson != null) ...[
                 const Divider(height: 32),
@@ -199,7 +215,7 @@ class _AdventureState extends State<Adventure> {
         ),
       ),
     );
-    final next = stopFor(p.attempt?.lesson.id) ?? progress.next;
+    final next = local ?? progress.next;
     final controls = Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -233,7 +249,7 @@ class _AdventureState extends State<Adventure> {
         RewardTotals(p.rewards),
         if (widget.gain case final gain?)
           RewardNotice(gain, widget.dismissGain),
-        if (progress.finished)
+        if (progress.finished && region == Region.chapter)
           Card(
             color: t.colorScheme.primaryContainer,
             child: Padding(
@@ -248,15 +264,21 @@ class _AdventureState extends State<Adventure> {
                   Semantics(
                     liveRegion: true,
                     header: true,
-                    child: Text(s.victory, style: t.textTheme.titleLarge),
+                    child: Text(
+                      pl ? s.marketVictory : s.victory,
+                      style: t.textTheme.titleLarge,
+                    ),
                   ),
-                  Text(s.celebrate, textAlign: TextAlign.center),
+                  Text(
+                    pl ? s.marketCelebrate : s.celebrate,
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
             ),
           ),
         Text(
-          '${s.draftRoute} · ${progress.count}/${sofiaChapter.route.length - 1}   |   ${s.guardian} · ${progress.status(atlas.nodes[guardianId]!).label(s)}',
+          '${pl ? s.marketRoute : s.draftRoute} · ${progress.count}/${progress.total}   |   ${s.guardian} · ${progress.status(progress.guardian).label(s)}',
           style: t.textTheme.labelLarge,
         ),
         const SizedBox(height: 8),
@@ -266,16 +288,25 @@ class _AdventureState extends State<Adventure> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             controls,
-            FilledButton(
-              onPressed: widget.onLesson == null
-                  ? null
-                  : () => widget.onLesson!(next),
-              child: Text(
-                progress.finished && p.attempt == null
-                    ? s.replayChapter
-                    : s.resume,
+            if (savedElsewhere || saved != null && region == Region.world)
+              OutlinedButton.icon(
+                onPressed: widget.onLesson == null ? null : widget.resumeSaved,
+                icon: const Icon(Icons.bookmark_outline),
+                label: Text(
+                  '${s.savedLesson} · ${saved == atlas ? s.city : s.plovdiv}',
+                ),
               ),
-            ),
+            if (region != Region.world || saved == null || savedElsewhere)
+              FilledButton(
+                onPressed: widget.onLesson == null
+                    ? null
+                    : () => widget.onLesson!(next),
+                child: Text(
+                  progress.finished && local == null
+                      ? (pl ? s.revisitPlovdiv : s.replayChapter)
+                      : s.resume,
+                ),
+              ),
           ],
         ),
         Space.gap,
@@ -283,7 +314,11 @@ class _AdventureState extends State<Adventure> {
           builder: (context, box) {
             final wide = box.maxWidth >= 780;
             final viewport = MapView(
-              key: ValueKey((region, jump)),
+              key: ValueKey((
+                region,
+                region == Region.chapter ? progress.graph.chapter.id : null,
+                jump,
+              )),
               progress: progress,
               outfit: p.outfit,
               offline: widget.offline,
