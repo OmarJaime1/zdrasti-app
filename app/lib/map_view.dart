@@ -40,6 +40,10 @@ extension StopText on Stop {
     CopyKey.tram => s.transport,
     CopyKey.guardian => s.guardian,
     CopyKey.dog => s.dog,
+    CopyKey.numbers => s.numbersPin,
+    CopyKey.prices => s.pricesPin,
+    CopyKey.shop => s.shopPin,
+    CopyKey.cafe => s.cafePin,
   };
   IconData get icon => switch (kind) {
     StopKind.gateway => Icons.explore_outlined,
@@ -49,6 +53,10 @@ extension StopText on Stop {
       CopyKey.park => Icons.park,
       CopyKey.food => Icons.bakery_dining,
       CopyKey.tram => Icons.tram,
+      CopyKey.numbers => Icons.pin,
+      CopyKey.prices => Icons.sell_outlined,
+      CopyKey.shop => Icons.shopping_basket_outlined,
+      CopyKey.cafe => Icons.local_cafe_outlined,
       _ => Icons.subway,
     },
     StopKind.guardian => Icons.shield_outlined,
@@ -108,7 +116,7 @@ class _MapViewState extends State<MapView> {
     final s = AppLocalizations.of(context)!;
     final t = Theme.of(context);
     final p = widget.progress;
-    final nodes = atlas.inRegion(p.region);
+    final nodes = p.graph.inRegion(p.region);
     Widget control(String tooltip, IconData icon, VoidCallback press) =>
         IconButton(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -156,7 +164,9 @@ class _MapViewState extends State<MapView> {
                 selectedTileColor: t.colorScheme.primaryContainer,
                 leading: Icon(node.icon),
                 title: Text(node.title(s)),
-                subtitle: Text(p.status(node).label(s)),
+                subtitle: Text(
+                  [p.status(node).label(s), ?p.cityCount(node)].join(' · '),
+                ),
                 trailing: Icon(p.status(node).icon),
                 onTap: () => widget.select(node),
               )
@@ -183,6 +193,7 @@ class _MapViewState extends State<MapView> {
                                 p.region,
                                 widget.winter,
                                 t.brightness == Brightness.dark,
+                                p.graph,
                               ),
                             ),
                           ),
@@ -239,7 +250,10 @@ class _MapViewState extends State<MapView> {
     final s = AppLocalizations.of(context)!;
     final p = widget.progress;
     final status = p.status(n);
-    final label = s.nodeLabel(status.label(s), n.title(s));
+    final label = s.nodeLabel(
+      status.label(s),
+      [n.title(s), ?p.cityCount(n)].join(' · '),
+    );
     final active = n.id == p.selected;
     final colors = Theme.of(context).colorScheme;
     return Semantics(
@@ -272,7 +286,8 @@ class _MapViewState extends State<MapView> {
                 Flexible(
                   child: FittedBox(
                     child: Text(
-                      n.title(s),
+                      [n.title(s), ?p.cityCount(n)].join('\n'),
+                      textAlign: TextAlign.center,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),

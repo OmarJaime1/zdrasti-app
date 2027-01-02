@@ -29,3 +29,9 @@ Replace the demo sequence with five draft lesson locations (neighborhood, metro,
 
 ## A1-001 boundary
 See [A1-001](tasks/A1-001.md). First multi-city prototype uses existing schematic A1 world with available Sofia and Plovdiv pins; Varna and A2–C2 planned. Plovdiv has four regular locations and a guided chapter guardian. Recommend Sofia first but no cross-city prerequisite; each city has independent local progression and reset. Continue/resume and back navigation identify actual chapter, and a single active guided attempt cannot be silently replaced. Keep original map/list behavior and real offline cap. Final illustration, bosses, world guardian and full A1 coverage remain separate.
+
+### A1-001 navigation
+
+The country opens the A1 world. Sofia is suggested first and Plovdiv can be selected immediately. Both map and list show regular lesson counts. Completed city status includes its guardian. A city selection changes the active graph. Opening it goes to the first incomplete lesson or the first replay. The breadcrumb and system Back return to the same city on the world map. The schematic uses existing art and five pins for numbers, prices, shopping, café and guardian, joined using the active graph's edges.
+
+Continue uses the current chapter's saved attempt or its next eligible stop. The city-labeled resume action returns directly to a saved lesson from the world or another chapter. Viewing a different city never replaces work. Starting a different lesson requires explicit confirmation. Sofia independent practice is available only through the Sofia guardian. Varna and higher levels remain planned.

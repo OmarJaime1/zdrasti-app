@@ -1,3 +1,4 @@
+import 'plovdiv.dart';
 import 'sofia_ids.dart';
 
 const goldSashId = 'sash.sofia_gold';
@@ -30,13 +31,22 @@ const sofiaRewards = [
   RewardRule(guardianId, 50, _lessons),
 ];
 
+const plovdivRewards = [
+  RewardRule(numbersId, 20),
+  RewardRule(pricesId, 20, {numbersId}),
+  RewardRule(shopId, 20, {pricesId}),
+  RewardRule(cafeId, 20, {shopId}),
+  RewardRule(marketId, 50, {numbersId, pricesId, shopId, cafeId}),
+];
+const rewardRules = [...sofiaRewards, ...plovdivRewards];
+
 class RewardLedger {
   const RewardLedger() : milestones = const {};
   RewardLedger._(Set<String> ids) : milestones = Set.unmodifiable(ids);
   final Set<String> milestones;
   static const version = 1;
 
-  int get xp => sofiaRewards
+  int get xp => rewardRules
       .where((r) => milestones.contains(r.id))
       .fold(0, (total, r) => total + r.xp);
   Set<Achievement> get achievements {
@@ -53,7 +63,7 @@ class RewardLedger {
 
   static Set<String> _valid(Set<String> ids) {
     final earned = <String>{};
-    for (final rule in sofiaRewards) {
+    for (final rule in rewardRules) {
       if (ids.contains(rule.id) && earned.containsAll(rule.requires)) {
         earned.add(rule.id);
       }

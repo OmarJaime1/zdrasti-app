@@ -40,6 +40,18 @@ class Preferences extends ChangeNotifier {
   AssessmentResult? latest;
   bool get canAssess => course.canAssess(sofiaChapter.id, progress.done);
 
+  void resetChapter() {
+    final chapter = progress.graph.chapter;
+    update(() {
+      if (progress.graph.stopFor(attempt?.lesson.id) != null) attempt = null;
+      if (chapter.assessment != null) {
+        assessment = null;
+        latest = null;
+      }
+      progress = progress.resetChapter();
+    });
+  }
+
   void beginAssessment() {
     if (canAssess && assessment == null) {
       update(() => assessment = AssessmentAttempt(sofiaChapter.assessment!));
@@ -82,7 +94,7 @@ class Preferences extends ChangeNotifier {
 
   /// One ordered snapshot covers completion, cleared attempt, outfit and XP.
   RewardGain? finish(Attempt session, Completion result) {
-    final n = stopFor(result.id);
+    final n = progress.graph.stopFor(result.id);
     if (n == null ||
         !identical(attempt, session) ||
         !session.recap ||
@@ -143,7 +155,7 @@ class Preferences extends ChangeNotifier {
         if (data['legacyDemo'] is Map) p.legacyDemo = data['legacyDemo'];
         if (rawAttempt is Map && DemoPack.supports(DemoPack.manifest, 'en')) {
           final n = stopFor(rawAttempt['lesson']);
-          if (n != null && p.progress.eligible(n)) {
+          if (n != null && course.eligible(n.id, p.progress.done)) {
             p.attempt = Attempt.restore(course.lessons[n.content]!, rawAttempt);
           }
         }

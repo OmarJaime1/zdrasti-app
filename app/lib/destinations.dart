@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'reward_widgets.dart';
 import 'rewards.dart';
 import 'map_view.dart';
-import 'map_graph.dart';
+
 import 'l10n/app_localizations.dart';
 import 'preferences.dart';
 import 'audio_controller.dart';
@@ -189,7 +189,7 @@ class Profile extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           Text(
-            '${s.draftRoute} · ${p.progress.count}/5\n${s.guardian} · ${p.progress.status(atlas.nodes[guardianId]!).label(s)}',
+            '${p.progress.isPlovdiv ? s.marketRoute : s.draftRoute} · ${p.progress.count}/${p.progress.total}\n${s.guardian} · ${p.progress.status(p.progress.guardian).label(s)}',
           ),
         ]),
         group(s.languages, [

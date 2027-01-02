@@ -1,3 +1,5 @@
+import 'plovdiv.dart';
+export 'plovdiv.dart' show plovdivChapter;
 import 'audio_catalog.dart';
 import 'curriculum.dart';
 import 'sofia_lessons.dart';
@@ -51,8 +53,8 @@ final course = Curriculum('zdrasti.bg', [
   World(
     'bg.a1',
     Level.a1,
-    [sofiaChapter],
-    planned: const ['bg.a1.plovdiv', 'bg.a1.varna'],
+    [sofiaChapter, plovdivChapter],
+    planned: const ['bg.a1.varna'],
   ),
   for (final level in Level.values.skip(1))
     World('bg.${level.name}', level, []),

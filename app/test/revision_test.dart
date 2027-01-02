@@ -27,7 +27,7 @@ void main() {
   });
 
   test(
-    '54 exact identities with independent, validated recognition prompts',
+    '65 exact identities with independent, validated recognition prompts',
     () {
       expect(
         reviewCards.keys,
@@ -46,7 +46,7 @@ void main() {
       }
       expect(r.plan().session(Batch.fresh), hasLength(10));
       expect(r.plan(ReviewGroup.letters).fresh, hasLength(30));
-      expect(r.plan(ReviewGroup.words).fresh, hasLength(24));
+      expect(r.plan(ReviewGroup.words).fresh, hasLength(35));
       expect(r.plan().session(Batch.early), isEmpty);
     },
   );
@@ -140,7 +140,7 @@ void main() {
           'speech': 0.3,
         });
       final p = await Preferences.load(store);
-      expect(p.revision.plan().fresh, hasLength(54));
+      expect(p.revision.plan().fresh, hasLength(65));
       right(a);
       skip(signs.first);
       for (final patch in [
@@ -166,7 +166,7 @@ void main() {
       for (final key in ['policy', 'schema']) {
         expect(
           (Revision()..restore(r.toJson()..[key] = 99)).plan().fresh,
-          hasLength(54),
+          hasLength(65),
         );
       }
     },
@@ -207,7 +207,7 @@ void main() {
         await t.sendKeyEvent(LogicalKeyboardKey.enter);
         await t.pumpAndSettle();
         await tap('Words and phrases');
-        expect(find.text('New to review · 23'), findsOneWidget);
+        expect(find.text('New to review · 34'), findsOneWidget);
         await tap('Letters');
         expect(find.text('Ready to review · 0'), findsOneWidget);
         await tap('Practice early');
@@ -273,7 +273,7 @@ void main() {
       await p.saved;
       final fresh = await Preferences.load(store);
       expect(fresh.revision[id]!.stage, 1);
-      expect(fresh.revision.plan().fresh, hasLength(53));
+      expect(fresh.revision.plan().fresh, hasLength(64));
     },
   );
   test(

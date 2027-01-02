@@ -48,7 +48,8 @@ void main() {
       ],
       ['АКМОТ', 'ВНРСУХ', 'БГДЕЖЗИЙЛПФЦЧШЩЪЬЮЯ'],
     );
-    expect(entries, hasLength(24));
+    expect(sofiaEntries, hasLength(24));
+    expect(entries, hasLength(35));
   });
   test('Unique recognition answers and deterministic prompts', () {
     for (final l in alphabet) {
@@ -228,7 +229,7 @@ void main() {
       await search('voda');
       await tap('Reveal meaning');
       expect(find.textContaining('agua'), findsWidgets);
-      expect(p.revision.plan().fresh, hasLength(54));
+      expect(p.revision.plan().fresh, hasLength(65));
       await tap('Practice these cards');
       await hit(t, find.byKey(const ValueKey('sofia.water')));
       await tap('Check');

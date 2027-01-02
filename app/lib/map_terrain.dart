@@ -4,8 +4,9 @@ import 'scene.dart';
 
 /// Schematic artwork in a 600 by 340 frame. Pins and controls use live widgets.
 class MapTerrain extends CustomPainter {
-  const MapTerrain(this.region, this.winter, this.dark);
+  const MapTerrain(this.region, this.winter, this.dark, this.graph);
   final Region region;
+  final MapGraph graph;
   final bool winter, dark;
   static const pine = Color(0xff326953),
       roof = Color(0xffb64c38),
@@ -273,9 +274,9 @@ class MapTerrain extends CustomPainter {
       for (final x in [538.0, 547.0, 556.0]) {
         rect(x, 154, 3, 8, cream);
       }
-      for (final n in atlas.inRegion(region)) {
+      for (final n in graph.inRegion(region)) {
         if (n.from == null) continue;
-        final start = atlas.nodes[n.from]!.position;
+        final start = graph.nodes[n.from]!.position;
         final path = Path()..moveTo(start.dx * 600, start.dy * 340);
         if (n.bend case final bend?) {
           path.lineTo(bend.dx * 600, bend.dy * 340);
@@ -291,5 +292,8 @@ class MapTerrain extends CustomPainter {
 
   @override
   bool shouldRepaint(MapTerrain old) =>
-      region != old.region || winter != old.winter || dark != old.dark;
+      graph != old.graph ||
+      region != old.region ||
+      winter != old.winter ||
+      dark != old.dark;
 }
